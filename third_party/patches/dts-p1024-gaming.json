@@ -1,0 +1,15 @@
+{
+  "fir": "P1024-Gaming",
+  "base_fir": "C2",
+  "taps": 1024,
+  "abi": 1,
+  "option": "bridge_p1024_gaming",
+  "coefficient_sha256": "cd4cdaefdc4a8bc34dd295c94c2b4730d9879ac851fa28c61d4c956e41a670d3",
+  "control_sha256": "ac01aa23d18e3b6b133c56be5e5b9f76bba4b358bc76a7192d1c485f838fb25d",
+  "patch_sha256": "dcb087f43368e6872284b56302b534a087733e8bf495f21bfc14442a48474392",
+  "caller_lookahead_samples": 512,
+  "main_alignment_samples": 192,
+  "extra_samples": 704,
+  "rate_fix": false,
+  "experimental": true
+}

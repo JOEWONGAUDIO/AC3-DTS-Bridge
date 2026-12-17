@@ -1,0 +1,38 @@
+{
+  "scope": "macOS M0 offline fixture and experimental output test only; not a production runtime lock",
+  "ffmpeg": {
+    "version": "7.1.2",
+    "source": "https://ffmpeg.org/releases/ffmpeg-7.1.2.tar.xz",
+    "sourceSha256": "089bc60fb59d6aecc5d994ff530fd0dcb3ee39aa55867849a2bbc4e555f9c304",
+    "license": "LGPL-2.1-or-later",
+    "linkage": "shared dylibs",
+    "configureFlags": [
+      "--disable-all",
+      "--disable-autodetect",
+      "--disable-programs",
+      "--disable-doc",
+      "--disable-debug",
+      "--disable-network",
+      "--disable-x86asm",
+      "--disable-gpl",
+      "--disable-nonfree",
+      "--disable-version3",
+      "--enable-shared",
+      "--disable-static",
+      "--enable-avcodec",
+      "--enable-avformat",
+      "--enable-avutil",
+      "--enable-encoder=ac3",
+      "--enable-decoder=ac3",
+      "--enable-muxer=spdif",
+      "--cc=clang"
+    ],
+    "prefix": "<FFMPEG_WORK_ROOT>/sdk"
+  },
+  "toolchain": {
+    "cmake": "3.31.6",
+    "appleClang": "17.0.0 (clang-1700.6.4.2)",
+    "xcode": "26.3 (17C529)",
+    "architecture": "x86_64"
+  }
+}

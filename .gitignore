@@ -1,0 +1,14 @@
+/build/
+/dist/
+/third_party/ffmpeg/
+*.dll
+*.lib
+*.exe
+*.obj
+*.user
+.DS_Store
+
+/app/windows/**/bin/
+/app/windows/**/obj/
+/tests/windows/**/bin/
+/tests/windows/**/obj/

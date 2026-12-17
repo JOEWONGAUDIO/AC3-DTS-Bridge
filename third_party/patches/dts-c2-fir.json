@@ -1,0 +1,10 @@
+{
+  "fir": "C2",
+  "taps": 512,
+  "dc_sum": 2147483648,
+  "l1_sum": 4187593088,
+  "coefficients_sha256": "e1f788de018a8b9b6b69fe1d3184e35f80f6a5e691f3ed6de920df5215d977a6",
+  "patch_sha256": "f3f0b169a9caccd8ab2fcc2f2984528500b254977e83dcfe9c30048123136852",
+  "tested_dll_sha256": "3c26a05bce1918c8dd0d7f9ee068dd1c5f765b184f04bbc89b706e3e4bb0a5c1",
+  "rate_fix": false
+}

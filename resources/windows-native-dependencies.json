@@ -1,0 +1,12 @@
+{
+  "status": "selected versions; Windows build/runtime not yet validated",
+  "architecture": "x64",
+  "minimumWindowsBuild": 22000,
+  "ui": "WinUI 3 / C# 12 / .NET 8",
+  "windowsAppSDK": "1.8.260921001",
+  "windowsSdkBuildTools": "10.0.26100.4654",
+  "nativeEngine": "C++20 / MSVC v143 / Qt Core + Network",
+  "qtSuggested": "6.10.3 MSVC x64 shared",
+  "ffmpegRequired": "7.1.2 or newer; LGPL shared; ac3/dca encoders and decoders; spdif muxer; swresample",
+  "dependencyRecords": "build-windows.ps1 records actual runtime configuration, toolchain, vcpkg commit and resolved package status"
+}

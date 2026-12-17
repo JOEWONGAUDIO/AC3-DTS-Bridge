@@ -1,0 +1,20 @@
+<Application x:Class="Ac3DtsBridge.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Application.Resources>
+  <ResourceDictionary>
+   <ResourceDictionary.MergedDictionaries><XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" /></ResourceDictionary.MergedDictionaries>
+   <SolidColorBrush x:Key="MintBrush" Color="#81EDCB" />
+   <SolidColorBrush x:Key="MutedBrush" Color="#9BA9BF" />
+   <SolidColorBrush x:Key="CardBrush" Color="#B52A3544" />
+   <SolidColorBrush x:Key="FieldBrush" Color="#DD101D2B" />
+   <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#81EDCB" />
+   <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#65CDB0" />
+   <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#4DAF94" />
+   <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#81EDCB" />
+   <Style x:Key="CardStyle" TargetType="Border"><Setter Property="Background" Value="{StaticResource CardBrush}"/><Setter Property="CornerRadius" Value="22"/><Setter Property="Padding" Value="22"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#183E5267"/></Style>
+   <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F0F3FB"/></Style>
+   <Style x:Key="MutedText" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+   <Style TargetType="ComboBox"><Setter Property="Background" Value="{StaticResource FieldBrush}"/><Setter Property="CornerRadius" Value="12"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="MinHeight" Value="46"/></Style>
+   <Style TargetType="Button"><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="16,12"/></Style>
+  </ResourceDictionary>
+ </Application.Resources>
+</Application>

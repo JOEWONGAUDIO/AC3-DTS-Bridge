@@ -1,0 +1,8 @@
+{
+  "name": "ac3-dts-bridge",
+  "version-string": "0.0.1",
+  "dependencies": [
+    "spdlog",
+    "doctest"
+  ]
+}

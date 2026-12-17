@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "codec": "ac3",
+  "inputEndpointId": "",
+  "outputEndpointId": "",
+  "autostart": false,
+  "autoStartEncoding": false,
+  "ac3Bitrate": 640000,
+  "dtsBitrate": 1536000,
+  "bufferSettings": {
+    "safeFrames": 1536,
+    "capacityFrames": 65536
+  },
+  "stereoHandling": "preserve"
+}

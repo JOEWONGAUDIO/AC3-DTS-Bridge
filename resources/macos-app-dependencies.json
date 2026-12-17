@@ -1,0 +1,45 @@
+{
+  "product": "AC3-DTS Bridge macOS 0.1.0 development",
+  "architecture": "x86_64",
+  "minimumMacOS": "15.0",
+  "qt": {
+    "version": "6.10.3",
+    "linkage": "shared frameworks",
+    "modules": [
+      "Core",
+      "Gui",
+      "Widgets",
+      "Network",
+      "Concurrent",
+      "Qml",
+      "Quick",
+      "QuickControls2",
+      "QuickLayouts",
+      "QuickTemplates2",
+      "OpenGL"
+    ],
+    "license": "LGPL-3.0",
+    "deploymentNote": "macdeployqt also deploys transitive Qt Quick styles, dialogs, vector image, QtSvg, QtSql and QML helper modules from the same 6.10.3 SDK; see build/packaged-file-list.txt."
+  },
+  "ffmpeg": {
+    "version": "7.1.2",
+    "license": "LGPL-2.1-or-later",
+    "linkage": "shared dylibs",
+    "source": "https://ffmpeg.org/releases/ffmpeg-7.1.2.tar.xz",
+    "sourceSha256": "089bc60fb59d6aecc5d994ff530fd0dcb3ee39aa55867849a2bbc4e555f9c304",
+    "configuration": "--disable-all --disable-autodetect --disable-programs --disable-doc --disable-debug --disable-network --disable-x86asm --disable-gpl --disable-nonfree --disable-version3 --enable-shared --disable-static --enable-avcodec --enable-avformat --enable-avutil --enable-encoder=ac3,dca --enable-decoder=ac3,dca --enable-muxer=spdif --cc=clang",
+    "ac3Bitrate": 640000,
+    "dtsBitrate": 1411200
+  },
+  "spdlog": {
+    "version": "1.15.3",
+    "license": "MIT",
+    "linkage": "shared with bundled fmt"
+  },
+  "toolchain": {
+    "cmake": "3.31.6",
+    "xcode": "26.3",
+    "appleClang": "17.0.0"
+  },
+  "signing": "ad-hoc; no Developer ID notarization"
+}

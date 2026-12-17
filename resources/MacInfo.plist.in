@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>AC3-DTS Bridge</string>
+<key>CFBundleDisplayName</key><string>AC3-DTS Bridge</string>
+<key>CFBundleExecutable</key><string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
+<key>CFBundleIdentifier</key><string>org.ac3dtsbridge.mac</string>
+<key>CFBundleVersion</key><string>0.1.0</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleIconFile</key><string>Bridge.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>读取所选虚拟音频设备，用于多声道电平显示及实时 AC-3 / DTS 编码。</string>
+<key>NSAudioCaptureUsageDescription</key><string>捕获所选虚拟音频设备的多声道音频并传送到数字功放。</string>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict></plist>

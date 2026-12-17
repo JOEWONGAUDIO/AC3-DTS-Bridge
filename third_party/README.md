@@ -1,0 +1,7 @@
+# External dependencies
+
+No third-party binaries are committed. `licenses/virtual-ac3-encoder-MIT.txt` is the preserved upstream license. FFmpeg shared SDK belongs in ignored `ffmpeg/` or an external FFMPEG_ROOT. Qt supplied externally, spdlog/doctest through vcpkg. Actual dependency versions and license texts must be recorded before packaging. Upstream source is reference-only this phase; future reuse requires per-file provenance.
+
+Windows DTS now adopts the user-tested C2 FIR: apply `patches/ffmpeg-7.1.2-dca-lfe-history.patch`, then `patches/ffmpeg-7.1.2-dca-c2-lfe-analysis.patch`. The latter embeds all 512 original C2 coefficient values, uses int64 accumulation and int32 saturation, and omits experiment-only global diagnostics. It does not include the separate RATE fix or change AC3/full-band encoding. The historical `flat-lfe-analysis.patch` is retained only for migrating an existing build tree; do not stack it with C2.
+
+`scripts/build-windows-ffmpeg.sh` handles clean, old-B and already-C2 source trees and records the SDK fingerprint. `build-windows.ps1` requires this C2 SDK and checks its DLL hash before packaging. Existing installed binaries and the old external SDK are not changed by editing these sources; rebuild only when requested. C2 retains the experimental report's high-level decoder clipping limitations and is not a claim of a universally flat response. `patches/dts-c2-fir.json` records provenance and the coefficient fingerprint.

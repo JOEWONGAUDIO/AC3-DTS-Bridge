@@ -1,0 +1,24 @@
+Subject: [PATCH] dcaenc: preserve the LFE passband with the fixed FIR prototype
+Local AC3-DTS Bridge change, LGPL-2.1-or-later as libavcodec/dcaenc.c.
+
+The floating LFE synthesis prototype rolls off by about 2.5 dB at 80 Hz
+and 5.7 dB at 120 Hz when reused as an analysis filter. Reconstruct the
+existing fixed-point prototype instead: its analysis passband stays
+within 0.1 dB through 120 Hz without a volume boost. Preserve the
+original DC normalization: fixed coefficients use Q23, while the encoder
+analysis coefficients require Q25 (multiply by four).
+
+diff --git a/libavcodec/dcaenc.c b/libavcodec/dcaenc.c
+--- a/libavcodec/dcaenc.c
++++ b/libavcodec/dcaenc.c
+@@ -306,8 +306,8 @@ static av_cold int encode_init(AVCodecContext *avctx)
+ 
+     for (k = 0; k < 32; k++) {
+         for (j = 0; j < 8; j++) {
+-            c->lfe_fir_64i[64 * j + k] = (int32_t)(0xffffff800000ULL * ff_dca_lfe_fir_64[8 * k + j]);
+-            c->lfe_fir_64i[64 * (7-j) + (63 - k)] = (int32_t)(0xffffff800000ULL * ff_dca_lfe_fir_64[8 * k + j]);
++            c->lfe_fir_64i[64 * j + k] = 4 * ff_dca_lfe_fir_64_fixed[8 * k + j];
++            c->lfe_fir_64i[64 * (7-j) + (63 - k)] = 4 * ff_dca_lfe_fir_64_fixed[8 * k + j];
+         }
+     }
+ 
