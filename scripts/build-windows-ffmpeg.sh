@@ -26,11 +26,17 @@ normalize_patch() {
  sed 's/\r$//' "$patches_dir/$name" > "$dst"
  printf '%s\n' "$dst"
 }
+# git apply resolves diff --git paths relative to the repository root when the
+# FFmpeg tree is inside a Git worktree, silently skipping files in this subdir.
+# Stop repository discovery at work_root so patches apply relative to ffmpeg-7.1.2.
+git_apply_ffmpeg() {
+ GIT_CEILING_DIRECTORIES="$work_root" git -C ffmpeg-7.1.2 apply "$@"
+}
 for name in ffmpeg-7.1.2-dca-lfe-history.patch; do
  lfe_patch=$(normalize_patch "$name")
- if git -C ffmpeg-7.1.2 apply --check "$lfe_patch" 2>/dev/null; then
-  git -C ffmpeg-7.1.2 apply "$lfe_patch"
- elif ! git -C ffmpeg-7.1.2 apply --reverse --check "$lfe_patch" 2>/dev/null; then
+ if git_apply_ffmpeg --check "$lfe_patch" 2>/dev/null; then
+  git_apply_ffmpeg "$lfe_patch"
+ elif ! git_apply_ffmpeg --reverse --check "$lfe_patch" 2>/dev/null; then
   echo "Cannot apply or verify FFmpeg patch: $name" >&2; exit 2
  fi
 done
@@ -38,14 +44,20 @@ done
 # and make repeated builds idempotent without silently stacking FIR patches.
 c2_patch=$(normalize_patch ffmpeg-7.1.2-dca-c2-lfe-analysis.patch)
 gaming_patch=$(normalize_patch ffmpeg-7.1.2-dca-p1024-gaming.patch)
-if git -C ffmpeg-7.1.2 apply --reverse --check "$gaming_patch" 2>/dev/null; then
- git -C ffmpeg-7.1.2 apply --reverse "$gaming_patch"
+if git_apply_ffmpeg --reverse --check "$gaming_patch" 2>/dev/null; then
+ git_apply_ffmpeg --reverse "$gaming_patch"
 fi
-if ! git -C ffmpeg-7.1.2 apply --reverse --check "$c2_patch" 2>/dev/null; then
+if ! git_apply_ffmpeg --reverse --check "$c2_patch" 2>/dev/null; then
  old_patch=$(normalize_patch ffmpeg-7.1.2-dca-flat-lfe-analysis.patch)
- if git -C ffmpeg-7.1.2 apply --reverse --check "$old_patch" 2>/dev/null; then git -C ffmpeg-7.1.2 apply --reverse "$old_patch"; fi
- git -C ffmpeg-7.1.2 apply --check "$c2_patch"
- git -C ffmpeg-7.1.2 apply "$c2_patch"
+ if git_apply_ffmpeg --reverse --check "$old_patch" 2>/dev/null; then git_apply_ffmpeg --reverse "$old_patch"; fi
+ git_apply_ffmpeg --check "$c2_patch"
+ git_apply_ffmpeg "$c2_patch"
+fi
+dcaenc=ffmpeg-7.1.2/libavcodec/dcaenc.c
+if [ -z "$(sed -n '/const int chi = ch < c->fullband_channels ? c->channel_order_tab\[ch\]/p' "$dcaenc")" ] ||
+   [ -z "$(sed -n '/bridge_lfe_fir_c2/p' "$dcaenc")" ] ||
+   [ ! -f ffmpeg-7.1.2/libavcodec/bridge_lfe_fir_c2.h ]; then
+ echo 'FFmpeg source verification failed: required DTS LFE patches are not applied.' >&2; exit 2
 fi
 mkdir -p build sdk
 prefix=$(cd sdk && pwd)
