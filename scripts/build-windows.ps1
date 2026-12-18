@@ -24,7 +24,12 @@ if (-not (Test-Path $c2MetadataPath) -or -not (Test-Path $c2DllHashPath)) {
 }
 $expectedFir = Get-Content (Join-Path $projectRoot 'third_party/patches/dts-c2-fir.json') -Raw | ConvertFrom-Json
 $sdkFir = Get-Content $c2MetadataPath -Raw | ConvertFrom-Json
-$patchHash = (Get-FileHash (Join-Path $projectRoot 'third_party/patches/ffmpeg-7.1.2-dca-c2-lfe-analysis.patch') -Algorithm SHA256).Hash.ToLowerInvariant()
+$patchPath = Join-Path $projectRoot 'third_party/patches/ffmpeg-7.1.2-dca-c2-lfe-analysis.patch'
+$patchText = [System.IO.File]::ReadAllText($patchPath, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
+$patchHasher = [System.Security.Cryptography.SHA256]::Create()
+try {
+ $patchHash = ([System.BitConverter]::ToString($patchHasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($patchText))) -replace '-', '').ToLowerInvariant()
+} finally { $patchHasher.Dispose() }
 $codecHash = (Get-FileHash (Join-Path $FFmpegRoot 'bin/avcodec-61.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($sdkFir.fir -ne 'C2' -or $sdkFir.coefficients_sha256 -ne $expectedFir.coefficients_sha256 -or
     $sdkFir.patch_sha256 -ne $patchHash -or $expectedFir.patch_sha256 -ne $patchHash -or

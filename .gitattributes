@@ -1,0 +1,4 @@
+# Keep POSIX shell scripts and FFmpeg patch files byte-stable on Windows checkouts.
+# A CRLF-converted patch fails git apply on FFmpeg's LF-extracted source tree.
+*.sh text eol=lf
+*.patch text eol=lf
