@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $buildDir = Join-Path $projectRoot 'build/windows-native'
-$destination = Join-Path $projectRoot 'dist/windows/AC3-DTS Bridge 0.2.6'
+$destination = Join-Path $projectRoot 'dist/windows/AC3-DTS Bridge 0.2.7'
 function Invoke-Checked([string]$Program, [string[]]$Arguments) {
  & $Program @Arguments
  if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
@@ -24,17 +24,23 @@ if (-not (Test-Path $c2MetadataPath) -or -not (Test-Path $c2DllHashPath)) {
 }
 $expectedFir = Get-Content (Join-Path $projectRoot 'third_party/patches/dts-c2-fir.json') -Raw | ConvertFrom-Json
 $sdkFir = Get-Content $c2MetadataPath -Raw | ConvertFrom-Json
+function Get-NormalizedPatchSha256([string]$Path) {
+ $text = [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
+ $hasher = [System.Security.Cryptography.SHA256]::Create()
+ try { ([System.BitConverter]::ToString($hasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))) -replace '-', '').ToLowerInvariant() } finally { $hasher.Dispose() }
+}
 $patchPath = Join-Path $projectRoot 'third_party/patches/ffmpeg-7.1.2-dca-c2-lfe-analysis.patch'
-$patchText = [System.IO.File]::ReadAllText($patchPath, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
-$patchHasher = [System.Security.Cryptography.SHA256]::Create()
-try {
- $patchHash = ([System.BitConverter]::ToString($patchHasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($patchText))) -replace '-', '').ToLowerInvariant()
-} finally { $patchHasher.Dispose() }
+$patchHash = Get-NormalizedPatchSha256 $patchPath
+$ratePatchPath = Join-Path $projectRoot ("third_party/patches/" + $expectedFir.rate_fix_patch)
+if (-not (Test-Path $ratePatchPath)) { throw "Missing DTS RATE consistency patch: $ratePatchPath" }
+$ratePatchHash = Get-NormalizedPatchSha256 $ratePatchPath
 $codecHash = (Get-FileHash (Join-Path $FFmpegRoot 'bin/avcodec-61.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($sdkFir.fir -ne 'C2' -or $sdkFir.coefficients_sha256 -ne $expectedFir.coefficients_sha256 -or
     $sdkFir.patch_sha256 -ne $patchHash -or $expectedFir.patch_sha256 -ne $patchHash -or
+    -not $sdkFir.rate_fix -or $expectedFir.rate_fix -ne $true -or
+    $expectedFir.rate_fix_patch_sha256 -ne $ratePatchHash -or $sdkFir.rate_fix_patch_sha256 -ne $ratePatchHash -or
     $codecHash -ne (Get-Content $c2DllHashPath -Raw).Trim()) {
- throw 'FFmpeg C2 source/DLL fingerprint mismatch. Rebuild the C2 SDK before packaging.'
+ throw 'FFmpeg C2/RATE source/DLL fingerprint mismatch. Rebuild the FFmpeg SDK with scripts/build-windows-ffmpeg.sh before packaging.'
 }
 $env:PATH = "$QtRoot/bin;$FFmpegRoot/bin;" + $env:PATH
 New-Item -ItemType Directory -Force $buildDir | Out-Null
@@ -83,7 +89,7 @@ try {
   qt = (& "$QtRoot/bin/qmake.exe" -query QT_VERSION); ffmpegHeader = (Get-Content "$FFmpegRoot/include/libavutil/ffversion.h" -ErrorAction SilentlyContinue | Out-String).Trim()
   vcpkgCommit = $vcpkgCommit
   msvc = $env:VCToolsVersion; windowsSdk = $env:WindowsSDKVersion; runtimeInfo = $runtimeInfo
-  ffmpegPatches = @('ffmpeg-7.1.2-dca-lfe-history.patch (upstream DTS LFE history fix)', 'ffmpeg-7.1.2-dca-c2-lfe-analysis.patch (tested C2 coefficients; int64 accumulation and saturation)')
+  ffmpegPatches = @('ffmpeg-7.1.2-dca-lfe-history.patch (upstream DTS LFE history fix)', 'ffmpeg-7.1.2-dca-c2-lfe-analysis.patch (tested C2 coefficients; int64 accumulation and saturation)', 'ffmpeg-7.1.2-dca-rate-consistency.patch (declared RATE covers actual frame rate)')
   dtsFir = $sdkFir; avcodecSha256 = $codecHash
   nativeUi = 'Win32 / Direct2D / DirectWrite / DWM / DirectComposition (C++20, no .NET or WinUI runtime)'
   validation = 'Build, CTest and native GUI contract executed by this script; GUI/IPC/hardware results require validate-windows.ps1 and manual hardware testing.'

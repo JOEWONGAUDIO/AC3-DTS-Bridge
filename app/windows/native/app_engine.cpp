@@ -42,7 +42,7 @@ void App::handleUiEvent(UiEvent* event) {
             syncing_ = false;
             std::wstring text = json::utf8ToWide(ex.what());
             Diagnostics::log(L"Engine message: " + text);
-            showError(L"引擎响应无法解析：" + text);
+            showError(i18n::tf(L"引擎响应无法解析：{0}", {text}));
         }
     }
     dirty_ = true;
@@ -53,7 +53,7 @@ void App::onConnection(bool value) {
     if (shuttingDown_) return;
     connected_ = value;
     if (!value) {
-        if (stopping_) finishStop(false, L"引擎已断开，无法切换编码格式");
+        if (stopping_) finishStop(false, i18n::tr(L"引擎已断开，无法切换编码格式"));
         active_ = false;
         pending_ = false;
         mixInitialized_ = false;
@@ -86,8 +86,8 @@ void App::onMessage(const json::Json& message) {
             for (int i = 0; i < int(outputs_.size()); ++i)
                 if (outputs_[i].id == settings_.outputId) { selectedOutput_ = i; break; }
             syncing_ = false;
-            if (!settings_.inputId.empty() && selectedInput_ < 0) showError(L"保存的输入设备当前不可用，请重新选择；不会自动切换设备。");
-            if (!settings_.outputId.empty() && selectedOutput_ < 0) showError(L"保存的输出设备当前不可用，请重新选择。");
+            if (!settings_.inputId.empty() && selectedInput_ < 0) showError(i18n::tr(L"保存的输入设备当前不可用，请重新选择；不会自动切换设备。"));
+            if (!settings_.outputId.empty() && selectedOutput_ < 0) showError(i18n::tr(L"保存的输出设备当前不可用，请重新选择。"));
         } else if (type->string == L"info") {
             engineInfo_ = json::utf8ToWide(json::serialize(message));
             const json::Json* version = message.find(L"ac3GameQueueVersion");
@@ -149,7 +149,7 @@ void App::onMessage(const json::Json& message) {
         if (stoppedNow) finishStop(true, L"");
     } else if (const json::Json* error = message.find(L"error")) {
         pending_ = false;
-        showError(error->isString() && !error->string.empty() ? error->string : L"引擎请求失败");
+        showError(error->isString() && !error->string.empty() ? error->string : std::wstring(i18n::tr(L"引擎请求失败")));
     }
     if (autoEncode_ && !autoAttempted_ && canStart()) {
         autoAttempted_ = true;
@@ -190,9 +190,9 @@ void App::saveSettings() {
     try {
         settings_.save();
     } catch (const AppError& ex) {
-        showError(L"保存设置失败：" + ex.message());
+        showError(i18n::tf(L"保存设置失败：{0}", {ex.message()}));
     } catch (const std::exception& ex) {
-        showError(L"保存设置失败：" + json::utf8ToWide(ex.what()));
+        showError(i18n::tf(L"保存设置失败：{0}", {json::utf8ToWide(ex.what())}));
     }
 }
 
@@ -222,9 +222,9 @@ void App::sendMixer() {
         payload.set(L"soloMask", json::Json::makeNumber(soloMask_));
         pipe_.send(L"mix", &payload);
     } catch (const AppError& ex) {
-        showError(L"声道控制失败：" + ex.message());
+        showError(i18n::tf(L"声道控制失败：{0}", {ex.message()}));
     } catch (const std::exception& ex) {
-        showError(L"声道控制失败：" + json::utf8ToWide(ex.what()));
+        showError(i18n::tf(L"声道控制失败：{0}", {json::utf8ToWide(ex.what())}));
     }
     mixSending_ = false;
 }
@@ -233,7 +233,7 @@ void App::startSession(bool monitor) {
     if (selectedInput_ < 0 || selectedInput_ >= int(inputs_.size())) return;
     if (!monitor && !canStart()) return;
     if (!monitor && settings_.ac3Gaming && !engineSupportsAc3Game_) {
-        showError(L"当前引擎不支持低延迟档，请从系统托盘退出旧版，再重新启动新版程序。");
+        showError(i18n::tr(L"当前引擎不支持低延迟档，请从系统托盘退出旧版，再重新启动新版程序。"));
         return;
     }
     lastError_.clear();
@@ -271,7 +271,7 @@ void App::finishStop(bool ok, const std::wstring& error) {
             startSession(false);
         } else {
             pending_ = false;
-            showError(L"切换格式失败：" + error);
+            showError(i18n::tf(L"切换格式失败：{0}", {error}));
             transitioning_ = false;
             dirty_ = true;
         }
@@ -299,7 +299,7 @@ void App::selectCodec(const std::wstring& codec) {
         return;
     }
     if (mode_ != L"start" || !canUseCodec(codec)) {
-        showError(L"当前输出设备不支持所选格式");
+        showError(i18n::tr(L"当前输出设备不支持所选格式"));
         return;
     }
     transitioning_ = true;
@@ -316,12 +316,12 @@ void App::selectCodec(const std::wstring& codec) {
         stopping_ = false;
         transitioning_ = false;
         pending_ = false;
-        showError(L"切换格式失败：" + ex.message());
+        showError(i18n::tf(L"切换格式失败：{0}", {ex.message()}));
     } catch (const std::exception& ex) {
         stopping_ = false;
         transitioning_ = false;
         pending_ = false;
-        showError(L"切换格式失败：" + json::utf8ToWide(ex.what()));
+        showError(i18n::tf(L"切换格式失败：{0}", {json::utf8ToWide(ex.what())}));
     }
 }
 
@@ -416,7 +416,7 @@ void App::copyDiagnostics() {
     wchar_t osText[128]{};
     std::swprintf(osText, std::size(osText), L"Microsoft Windows NT %lu.%lu.%lu.0",
         vi.dwMajorVersion, vi.dwMinorVersion, vi.dwBuildNumber);
-    std::wstring text = L"AC3-DTS Bridge Windows 0.2.6 C2\n" + std::wstring(osText) +
+    std::wstring text = L"AC3-DTS Bridge Windows " BRIDGE_VERSION L" C2\n" + std::wstring(osText) +
         L"\nState=" + std::to_wstring(state_) + L"; connected=" + (connected_ ? L"true" : L"false") +
         L"; input=" + settings_.inputId + L"; output=" + settings_.outputId + L"\n" + engineInfo_ + L"\n" + runtimeStats_;
     if (!OpenClipboard(hwnd_)) return;

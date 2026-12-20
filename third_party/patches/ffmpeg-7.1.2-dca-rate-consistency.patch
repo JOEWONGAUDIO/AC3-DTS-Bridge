@@ -1,0 +1,25 @@
+Subject: [PATCH] avcodec/dcaenc: keep actual frame rate within the declared RATE
+Local change, LGPL-2.1-or-later. Apply after dca-lfe-history.patch and dca-c2-lfe-analysis.patch.
+The DTS header RATE field must cover the transmitted frame rate. When
+32-bit alignment of the requested bit-rate budget exceeds the selected
+RATE budget, round the frame budget down to a 32-bit boundary within
+the declared rate instead of exceeding it. AC3 and all DTS audio paths
+(LFE FIR, mapping, quantization inputs) remain unchanged.
+
+--- a/libavcodec/dcaenc.c
++++ b/libavcodec/dcaenc.c
+@@ -281,6 +281,14 @@
+         ;
+     c->bitrate_index = i;
+     c->frame_bits = FFALIGN((avctx->bit_rate * 512 + avctx->sample_rate - 1) / avctx->sample_rate, 32);
++    /* ETSI TS 102 114 5.4.2 allows a target rate at or above the actual rate.
++     * If 32-bit frame alignment pushed the frame over the selected RATE
++     * budget, round the frame budget down instead of exceeding RATE. */
++    if ((int64_t)c->frame_bits * avctx->sample_rate >
++        (int64_t)ff_dca_bit_rates[c->bitrate_index] * 512) {
++        int64_t declared_bits = (int64_t)ff_dca_bit_rates[c->bitrate_index] * 512;
++        c->frame_bits = (int)(declared_bits / avctx->sample_rate / 32 * 32);
++    }
+     min_frame_bits = 132 + (493 + 28 * 32) * c->fullband_channels + c->lfe_channel * 72;
+     if (c->frame_bits < min_frame_bits || c->frame_bits > (DCA_MAX_FRAME_SIZE << 3))
+         return AVERROR(EINVAL);

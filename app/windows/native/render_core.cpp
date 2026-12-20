@@ -144,7 +144,6 @@ void App::drawFrame(Gfx& gfx, bool offscreen) {
 }
 
 void App::drawTitleBar(Gfx& gfx) {
-    drawText(gfx, L"AC3-DTS Bridge", makeRect(24, 8, std::max(60.0f, width_ - 200), 20), 11, 400, theme_.muted);
     auto captionBackground = [&](const D2D1_RECT_F& r, int id, bool close) {
         float h = hover_[id], p = press_[id];
         if (close) {
@@ -216,19 +215,19 @@ void App::drawHeader(Gfx& gfx) {
     bool settingsEnabled = controlEnabled(C_Settings) && !settingsOpen_;
     drawButtonBase(gfx, settingsBtn_, C_Settings, settingsEnabled, 12.0f);
     float alpha = settingsEnabled ? 1.0f : 0.42f;
-    float textW = measureWidth(L"设置", 14, 400);
+    float textW = measureWidth(i18n::tr(L"设置"), 14, 400);
     float totalW = 14.0f + 6.0f + textW;
     float contentX = (settingsBtn_.left + settingsBtn_.right) / 2 - totalW / 2;
     D2D1_RECT_F iconRect = makeRect(contentX, settingsBtn_.top, 14.0f, 44.0f);
     drawIcon(gfx, L"\uE713", iconRect, 14.0f, theme_.text, alpha);
-    drawText(gfx, L"设置", makeRect(contentX + 20.0f, settingsBtn_.top, textW + 2.0f, 44.0f), 14, 400, theme_.text,
+    drawText(gfx, i18n::tr(L"设置"), makeRect(contentX + 20.0f, settingsBtn_.top, textW + 2.0f, 44.0f), 14, 400, theme_.text,
         DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, false, 0, alpha);
 }
 
 void App::drawCodecCard(Gfx& gfx) {
     gfx.fillRound(codecCard_, 22.0f, theme_.card);
     gfx.strokeRound(codecCard_, 22.0f, theme_.cardBorder, 1.0f);
-    drawText(gfx, L"编码格式", makeRect(codecCard_.left + 22.0f, codecCard_.top + 33.0f, 200.0f, 20.0f), 15, 400, theme_.text);
+    drawText(gfx, i18n::tr(L"编码格式"), makeRect(codecCard_.left + 22.0f, codecCard_.top + 33.0f, 200.0f, 20.0f), 15, 400, theme_.text);
 
     auto codecButton = [&](const D2D1_RECT_F& rect, const std::wstring& title, const std::wstring& subtitle,
                            float subtitleSize, bool selected, bool enabled, int controlId) {
@@ -257,23 +256,23 @@ void App::drawRoutingCard(Gfx& gfx) {
     gfx.fillRound(routingCard_, 22.0f, theme_.card);
     gfx.strokeRound(routingCard_, 22.0f, theme_.cardBorder, 1.0f);
     float top = routingCard_.top + 22.0f;
-    drawText(gfx, L"音频路由", makeRect(routingCard_.left + 22.0f, top, 180.0f, 44.0f), 15, 400, theme_.text,
+    drawText(gfx, i18n::tr(L"音频路由"), makeRect(routingCard_.left + 22.0f, top, 180.0f, 44.0f), 15, 400, theme_.text,
         DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     bool refreshEnabled = controlEnabled(C_Refresh);
     drawButtonBase(gfx, refreshBtn_, C_Refresh, refreshEnabled, 12.0f);
 
-    drawText(gfx, L"刷新", refreshBtn_, 14, 400, theme_.text, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
+    drawText(gfx, i18n::tr(L"刷新"), refreshBtn_, 14, 400, theme_.text, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
         false, 0, refreshEnabled ? 1.0f : 0.42f);
 
     float labelTop = inputCombo_.top - 9.0f - 18.0f;
     float colW = inputCombo_.right - inputCombo_.left;
-    drawText(gfx, L"虚拟输入 / 系统回环", makeRect(inputCombo_.left, labelTop, colW, 18.0f), 13, 400, theme_.muted);
-    drawText(gfx, L"数字输出 · HDMI / S/PDIF", makeRect(outputCombo_.left, labelTop, colW, 18.0f), 13, 400, theme_.muted);
+    drawText(gfx, i18n::tr(L"虚拟输入 / 系统回环"), makeRect(inputCombo_.left, labelTop, colW, 18.0f), 13, 400, theme_.muted);
+    drawText(gfx, i18n::tr(L"数字输出 · HDMI / S/PDIF"), makeRect(outputCombo_.left, labelTop, colW, 18.0f), 13, 400, theme_.muted);
     {
         bool linkEnabled = controlEnabled(C_Settings);
         float h = linkEnabled ? hover_[C_VbcLink] : 0.0f;
         uint32_t linkColor = h > 0.001f ? theme_.text : theme_.mint;
-        drawText(gfx, L"安装虚拟声卡驱动 ›", vbcLink_, 11, 400, linkColor,
+        drawText(gfx, i18n::tr(L"安装虚拟声卡驱动 ›"), vbcLink_, 11, 400, linkColor,
             DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, false, 0, linkEnabled ? 1.0f : 0.42f);
         if (h > 0.01f) gfx.line(vbcLink_.left, vbcLink_.bottom - 1.0f, vbcLink_.right, vbcLink_.bottom - 1.0f, theme_.mint, 1.0f, h);
     }
@@ -296,8 +295,8 @@ void App::drawRoutingCard(Gfx& gfx) {
         gfx.line(cx - 4.0f, cy - 2.0f, cx, cy + 2.0f, theme_.muted, 1.2f, alpha);
         gfx.line(cx, cy + 2.0f, cx + 4.0f, cy - 2.0f, theme_.muted, 1.2f, alpha);
     };
-    combo(inputCombo_, L"选择音频输入", selectedInput_, inputs_, C_InputCombo, controlEnabled(C_InputCombo));
-    combo(outputCombo_, L"选择数字输出", selectedOutput_, outputs_, C_OutputCombo, controlEnabled(C_OutputCombo));
+    combo(inputCombo_, i18n::tr(L"选择音频输入"), selectedInput_, inputs_, C_InputCombo, controlEnabled(C_InputCombo));
+    combo(outputCombo_, i18n::tr(L"选择数字输出"), selectedOutput_, outputs_, C_OutputCombo, controlEnabled(C_OutputCombo));
 
     float infoTop = inputCombo_.bottom + 9.0f;
     float inH = measureHeight(inputInfoText(), 13, 400, colW);
@@ -312,12 +311,12 @@ void App::drawRoutingCard(Gfx& gfx) {
     drawText(gfx, L"→", makeRect(arrowX, row2Top, 24.0f, std::max(20.0f, row2Bottom - row2Top)), 23, 400, theme_.mint,
         DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-    drawText(gfx, L"PCM  →  编码  →  IEC 61937", makeRect(routingCard_.left + 22.0f, monitorBtn_.top, 280.0f, 44.0f), 12, 400, theme_.muted,
+    drawText(gfx, i18n::tr(L"PCM  →  编码  →  IEC 61937"), makeRect(routingCard_.left + 22.0f, monitorBtn_.top, 280.0f, 44.0f), 12, 400, theme_.muted,
         DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     bool monitorEnabled = controlEnabled(C_Monitor);
     drawButtonBase(gfx, monitorBtn_, C_Monitor, monitorEnabled, 12.0f);
     bool monitoring = active_ && mode_ == L"monitor";
-    drawText(gfx, monitoring ? L"停止监听" : L"监听电平", monitorBtn_, 14, 400, theme_.text,
+    drawText(gfx, monitoring ? i18n::tr(L"停止监听") : i18n::tr(L"监听电平"), monitorBtn_, 14, 400, theme_.text,
         DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, false, 0, monitorEnabled ? 1.0f : 0.42f);
 }
 
@@ -375,7 +374,7 @@ void App::drawComboPopup(Gfx& gfx) {
     gfx.strokeRound(comboPopup_, 8.0f, theme_.fieldBorder, 1.0f);
     gfx.rt->PushAxisAlignedClip(comboPopup_, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
     if (list.empty()) {
-        drawText(gfx, L"没有可用设备", makeRect(comboPopup_.left, comboPopup_.top, comboPopup_.right - comboPopup_.left, comboPopup_.bottom - comboPopup_.top),
+        drawText(gfx, i18n::tr(L"没有可用设备"), makeRect(comboPopup_.left, comboPopup_.top, comboPopup_.right - comboPopup_.left, comboPopup_.bottom - comboPopup_.top),
             14, 400, theme_.muted, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     } else {
         int selected = openCombo_ == 0 ? selectedInput_ : selectedOutput_;
@@ -411,16 +410,16 @@ void App::drawTooltip(Gfx& gfx) {
     if (now - tooltipStart_ < 600) return;
     std::wstring text;
     if (tooltipControl_ == C_StatePill)
-        text = L"实时管线延迟估计：输入采集到对应 IEC 码流包开始输出，包含采集、排队、编码处理及输出缓冲；不含功放解码和扬声器延迟。无有效时间戳时显示 --。";
+        text = i18n::tr(L"实时管线延迟估计：输入采集到对应 IEC 码流包开始输出，包含采集、排队、编码处理及输出缓冲；不含功放解码和扬声器延迟。无有效时间戳时显示 --。");
     else if (tooltipControl_ == C_MeterTitle)
-        text = outputView_ ? L"增益与 Solo 后、编码前的输出 PCM 电平（dBFS）；红线为保持的过载记录"
-                           : L"增益与 Solo 处理前的输入电平（dBFS）";
+        text = outputView_ ? i18n::tr(L"增益与 Solo 后、编码前的输出 PCM 电平（dBFS）；红线为保持的过载记录")
+                           : i18n::tr(L"增益与 Solo 处理前的输入电平（dBFS）");
     else if (tooltipControl_ >= C_Clip0 && tooltipControl_ <= C_Clip5)
-        text = L"点击清除该声道的输出过载记忆";
+        text = i18n::tr(L"点击清除该声道的输出过载记忆");
     else if (tooltipControl_ >= C_Fader0 && tooltipControl_ <= C_Fader5)
-        text = L"拖动电平表上的推子调整增益（±12 dB）；双击归零";
+        text = i18n::tr(L"拖动电平表上的推子调整增益（±12 dB）；双击归零");
     else if (tooltipControl_ >= C_Solo0 && tooltipControl_ <= C_Solo5)
-        text = L"Solo：仅保留该声道，仍从原扬声器位置输出；再次点击恢复全部";
+        text = i18n::tr(L"Solo：仅保留该声道，仍从原扬声器位置输出；再次点击恢复全部");
     if (text.empty()) return;
     float maxW = 286.0f;
     float textW = std::min(maxW, measureWidth(text, 12, 400) + 2.0f);

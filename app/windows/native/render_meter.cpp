@@ -9,11 +9,11 @@ namespace ac3 {
 void App::drawMeterCard(Gfx& gfx) {
     gfx.fillRound(meterCard_, 22.0f, theme_.card);
     gfx.strokeRound(meterCard_, 22.0f, theme_.cardBorder, 1.0f);
-    std::wstring title = outputView_ ? L"输出电平" : L"输入电平";
+    std::wstring title = outputView_ ? i18n::tr(L"输出电平") : i18n::tr(L"输入电平");
     drawText(gfx, title, makeRect(meterCard_.left + 22.0f, meterCard_.top + 22.0f, std::max(40.0f, meterCard_.right - meterCard_.left - 130.0f), 28.0f),
         15, 400, theme_.text, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     drawButtonBase(gfx, meterViewBtn_, C_MeterView, true, 12.0f);
-    drawText(gfx, outputView_ ? L"查看输入" : L"查看输出", meterViewBtn_, 11, 400, theme_.text,
+    drawText(gfx, outputView_ ? i18n::tr(L"查看输入") : i18n::tr(L"查看输出"), meterViewBtn_, 11, 400, theme_.text,
         DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
     const std::wstring labels[6] = {L"FL", L"FR", L"C", L"LFE", L"SL", L"SR"};
@@ -148,7 +148,7 @@ void App::drawSettingsOverlay(Gfx& gfx) {
     }
     gfx.fillRound(dlgRect_, 8.0f, theme_.dialogBg);
     gfx.strokeRound(dlgRect_, 8.0f, theme_.dialogBorder, 1.0f);
-    drawText(gfx, L"设置", makeRect(dlgRect_.left + 24.0f, dlgRect_.top + 12.0f, 200.0f, 36.0f), 20, 600, theme_.text,
+    drawText(gfx, i18n::tr(L"设置"), makeRect(dlgRect_.left + 24.0f, dlgRect_.top + 12.0f, 200.0f, 36.0f), 20, 600, theme_.text,
         DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     if (hover_[C_DlgClose] > 0.001f) gfx.fillRound(dlgClose_, 6.0f, light_ ? 0xFF000000 : 0xFFFFFFFF, 0.07f * hover_[C_DlgClose]);
     {
@@ -210,6 +210,23 @@ void App::drawSettingsOverlay(Gfx& gfx) {
                 drawText(gfx, item.text, makeRect(r.left, r.top, r.right - r.left, r.bottom - r.top), 14, 400, theme_.warn,
                     DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR, true);
                 break;
+            case 7: { // language selector
+                int cid = C_DlgLanguage;
+                bool enabled = controlEnabled(cid);
+                float alpha = enabled ? 1.0f : 0.42f;
+                float h = enabled ? hover_[cid] : 0.0f;
+                float p = enabled ? press_[cid] : 0.0f;
+                gfx.fillRound(r, 8.0f, theme_.field, alpha);
+                if (h > 0.001f) gfx.fillRound(r, 8.0f, 0xFFFFFFFF, (light_ ? 0.18f : 0.06f) * h * alpha);
+                if (p > 0.001f) gfx.fillRound(r, 8.0f, 0xFF000000, 0.08f * p * alpha);
+                gfx.strokeRound(r, 8.0f, theme_.fieldBorder, 1.0f, alpha);
+                drawText(gfx, item.text, makeRect(r.left + 14.0f, r.top, std::max(10.0f, r.right - r.left - 48.0f), r.bottom - r.top),
+                    14, 400, theme_.text, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, false, 0, alpha);
+                float cx = r.right - 20.0f, cy = (r.top + r.bottom) / 2.0f;
+                gfx.line(cx - 4.0f, cy - 2.0f, cx, cy + 2.0f, theme_.muted, 1.2f, alpha);
+                gfx.line(cx, cy + 2.0f, cx + 4.0f, cy - 2.0f, theme_.muted, 1.2f, alpha);
+                break;
+            }
             default:
                 break;
         }
@@ -222,11 +239,11 @@ void App::drawSettingsOverlay(Gfx& gfx) {
     }
 
     drawButtonBase(gfx, dlgCancel_, C_DlgCancel, true, 12.0f);
-    drawText(gfx, L"取消", dlgCancel_, 14, 400, theme_.text, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    drawText(gfx, i18n::tr(L"取消"), dlgCancel_, 14, 400, theme_.text, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
     gfx.fillRound(dlgSave_, 12.0f, theme_.primaryBg);
     if (hover_[C_DlgSave] > 0.001f) gfx.fillRound(dlgSave_, 12.0f, 0xFFFFFFFF, 0.12f * hover_[C_DlgSave]);
     if (press_[C_DlgSave] > 0.001f) gfx.fillRound(dlgSave_, 12.0f, 0xFF000000, 0.10f * press_[C_DlgSave]);
-    drawText(gfx, L"保存", dlgSave_, 14, 600, theme_.primaryText, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+    drawText(gfx, i18n::tr(L"保存"), dlgSave_, 14, 600, theme_.primaryText, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 }
 
 } // namespace ac3

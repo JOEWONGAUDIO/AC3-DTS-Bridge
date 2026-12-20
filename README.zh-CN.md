@@ -13,7 +13,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D6?logo=windows" alt="Platform: Windows 11 x64" />
   <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus" alt="C++20" />
-  <img src="https://img.shields.io/badge/Version-0.2.6-blue" alt="Version 0.2.6" />
+  <img src="https://img.shields.io/badge/Version-0.2.7-blue" alt="Version 0.2.7" />
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT" />
 </p>
 
@@ -29,10 +29,12 @@ AC3-DTS Bridge 从虚拟输入设备或 WASAPI 系统回环端点采集多声道
   <sub>主界面：编码格式选择、音频路由、六声道电平与直通控制。</sub>
 </p>
 
-| 设置 — 启动与延迟 | 设置 — VB-CABLE 下载入口 |
+| 设置 — 界面语言与启动 | 设置 — VB-CABLE 与 5.1 输入 |
 | :---: | :---: |
-| <img src="docs/assets/screenshot-settings.png" width="420" alt="设置界面：登录自启与低延迟选项" /> | <img src="docs/assets/screenshot-vb-cable.png" width="420" alt="设置界面：VB-CABLE 官方下载页面链接" /> |
-| 启动行为、自动直通与低延迟档 | VB-CABLE 使用指引与官方下载按钮（驱动由用户自行安装） |
+| <img src="docs/assets/screenshot-settings.png" width="420" alt="设置界面：界面语言、登录自启与低延迟选项" /> | <img src="docs/assets/screenshot-vb-cable.png" width="420" alt="设置界面：VB-CABLE 配置说明与三步 5.1 输入引导" /> |
+| 界面语言、启动行为、自动直通与低延迟档 | VB-CABLE 配置说明、官方下载按钮（驱动由用户自行安装）与 Windows 5.1 设置步骤 |
+
+<sub>截图为英文界面。界面语言可在设置中切换（共十种语言，默认为跟随系统语言）。</sub>
 
 ## 功能特性
 
@@ -108,7 +110,7 @@ AC3-DTS Bridge 从虚拟输入设备或 WASAPI 系统回环端点采集多声道
   -FFmpegRoot C:/sdk/ffmpeg-lgpl-shared `
   -VcpkgRoot C:/src/vcpkg
 
-./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.6'
+./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.7'
 ```
 
 FFmpeg C2 补丁版共享 SDK 可使用 [scripts/build-windows-ffmpeg.sh](scripts/build-windows-ffmpeg.sh) 从 FFmpeg 7.1.2 源码包构建；构建时会校验补丁与系数指纹。

@@ -160,23 +160,23 @@ void App::setupGraphics() {
         hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, flags, levels, 4,
             D3D11_SDK_VERSION, &d3d_, nullptr, nullptr);
     }
-    if (FAILED(hr)) throw AppError(L"无法初始化 Direct3D 设备");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法初始化 Direct3D 设备"));
 
     D2D1_FACTORY_OPTIONS options{};
     hr = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, __uuidof(ID2D1Factory1), &options, &d2dFactory_);
-    if (FAILED(hr)) throw AppError(L"无法初始化 Direct2D");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法初始化 Direct2D"));
 
     Microsoft::WRL::ComPtr<IDXGIDevice> dxgiDevice;
     d3d_.As(&dxgiDevice);
     hr = d2dFactory_->CreateDevice(dxgiDevice.Get(), &d2dDevice_);
-    if (FAILED(hr)) throw AppError(L"无法创建 Direct2D 设备");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法创建 Direct2D 设备"));
     hr = d2dDevice_->CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE, &d2dContext_);
-    if (FAILED(hr)) throw AppError(L"无法创建 Direct2D 上下文");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法创建 Direct2D 上下文"));
     d2dContext_->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
     d2dContext_->SetAntialiasMode(D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 
     hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory), reinterpret_cast<IUnknown**>(dwrite_.GetAddressOf()));
-    if (FAILED(hr) || !dwrite_) throw AppError(L"无法初始化 DirectWrite");
+    if (FAILED(hr) || !dwrite_) throw AppError(i18n::tr(L"无法初始化 DirectWrite"));
     Microsoft::WRL::ComPtr<IDWriteFontCollection> fonts;
     dwrite_->GetSystemFontCollection(&fonts, FALSE);
     if (fonts) {
@@ -186,7 +186,7 @@ void App::setupGraphics() {
     }
 
     hr = CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wic_));
-    if (FAILED(hr)) throw AppError(L"无法初始化 WIC 图像编码器");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法初始化 WIC 图像编码器"));
 
     Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
     dxgiDevice->GetAdapter(&adapter);
@@ -208,10 +208,10 @@ void App::setupGraphics() {
     desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
     desc.AlphaMode = DXGI_ALPHA_MODE_PREMULTIPLIED;
     hr = factory->CreateSwapChainForComposition(dxgiDevice.Get(), &desc, nullptr, &swap_);
-    if (FAILED(hr)) throw AppError(L"无法创建 DirectComposition 交换链");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法创建 DirectComposition 交换链"));
 
     hr = DCompositionCreateDevice(dxgiDevice.Get(), IID_PPV_ARGS(&compDevice_));
-    if (FAILED(hr)) throw AppError(L"无法初始化 DirectComposition");
+    if (FAILED(hr)) throw AppError(i18n::tr(L"无法初始化 DirectComposition"));
     compDevice_->CreateTargetForHwnd(hwnd_, TRUE, &compTarget_);
     compDevice_->CreateVisual(&compVisual_);
     compVisual_->SetContent(swap_.Get());
@@ -262,7 +262,7 @@ void App::loadIconAndTray() {
     if (icon) trayIconOwned_ = true;
     else icon = static_cast<HICON>(LoadImageW(instance_, MAKEINTRESOURCEW(kIconResource), IMAGE_ICON,
         GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0));
-    if (!icon) { showError(L"系统托盘不可用，将保留任务栏入口：无法加载托盘图标"); return; }
+    if (!icon) { showError(i18n::tr(L"系统托盘不可用，将保留任务栏入口：无法加载托盘图标")); return; }
     trayIcon_ = icon;
     taskbarCreated_ = RegisterWindowMessageW(L"TaskbarCreated");
     trayData_ = {};
@@ -273,7 +273,7 @@ void App::loadIconAndTray() {
     trayData_.uCallbackMessage = kMsgTray;
     trayData_.hIcon = trayIcon_;
     wcscpy_s(trayData_.szTip, L"AC3-DTS Bridge");
-    if (!addTrayIcon()) showError(L"系统托盘不可用，将保留任务栏入口：无法添加托盘图标");
+    if (!addTrayIcon()) showError(i18n::tr(L"系统托盘不可用，将保留任务栏入口：无法添加托盘图标"));
 }
 
 bool App::addTrayIcon() {
@@ -294,9 +294,9 @@ void App::removeTrayIcon() {
 void App::trayMenu() {
     HMENU menu = CreatePopupMenu();
     if (!menu) return;
-    AppendMenuW(menu, MF_STRING, 1, L"打开 AC3-DTS Bridge");
+    AppendMenuW(menu, MF_STRING, 1, i18n::tr(L"打开 AC3-DTS Bridge"));
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, 2, L"退出");
+    AppendMenuW(menu, MF_STRING, 2, i18n::tr(L"退出"));
     POINT point{};
     GetCursorPos(&point);
     SetForegroundWindow(hwnd_);
@@ -385,6 +385,7 @@ bool App::initialize(bool smoke, bool login, const std::wstring& testPipe, const
     }
     if (!testPipe_.empty()) pipe_.setName(testPipe_);
     settings_ = Settings::load(settingsPath);
+    i18n::setLanguage(settings_.language);
     autoEncode_ = StartupPolicy::resolve(settings_, login_, smoke_ && testPipe_.empty()).autoEncode;
     outputView_ = settings_.outputMeter;
 
@@ -415,7 +416,7 @@ bool App::initialize(bool smoke, bool login, const std::wstring& testPipe, const
     int winY = mi.rcWork.top + (workH - winH) / 2;
     hwnd_ = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW, L"AC3DTSBridgeNativeWindow", L"AC3-DTS Bridge",
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, winX, winY, winW, winH, nullptr, nullptr, instance_, this);
-    if (!hwnd_) throw AppError(L"无法创建主窗口：" + formatWin32Error(GetLastError()));
+    if (!hwnd_) throw AppError(i18n::tf(L"无法创建主窗口：{0}", {formatWin32Error(GetLastError())}));
     dpi_ = GetDpiForWindow(hwnd_);
     if (!dpi_) dpi_ = sysDpi;
     // Size in physical pixels from the window's actual monitor DPI, not the

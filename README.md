@@ -13,7 +13,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D6?logo=windows" alt="Platform: Windows 11 x64" />
   <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus" alt="C++20" />
-  <img src="https://img.shields.io/badge/Version-0.2.6-blue" alt="Version 0.2.6" />
+  <img src="https://img.shields.io/badge/Version-0.2.7-blue" alt="Version 0.2.7" />
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT" />
 </p>
 
@@ -29,10 +29,12 @@ AC3-DTS Bridge captures multichannel PCM audio from a virtual input or a WASAPI 
   <sub>Main window: codec selection, audio routing, six-channel meters and streaming controls.</sub>
 </p>
 
-| Settings — startup and latency | Settings — VB-CABLE download link |
+| Settings — language and startup | Settings — VB-CABLE and 5.1 input |
 | :---: | :---: |
-| <img src="docs/assets/screenshot-settings.png" width="420" alt="Settings dialog: startup, auto-start and low-latency options" /> | <img src="docs/assets/screenshot-vb-cable.png" width="420" alt="Settings dialog: VB-CABLE official download page link" /> |
-| Startup behavior, auto-start streaming and low-latency profile | VB-CABLE guidance and official download button (driver installed by the user) |
+| <img src="docs/assets/screenshot-settings.png" width="420" alt="Settings dialog: interface language, startup, auto-start and low-latency options" /> | <img src="docs/assets/screenshot-vb-cable.png" width="420" alt="Settings dialog: VB-CABLE setup and three-step 5.1 input guidance" /> |
+| Interface language, startup behavior, auto-start streaming and low-latency profile | VB-CABLE setup guidance, official download button (driver installed by the user) and Windows 5.1 configuration steps |
+
+<sub>Screenshots use the English interface. The UI language is configurable in Settings (ten languages, system language by default).</sub>
 
 ## Features
 
@@ -108,7 +110,7 @@ Typical build and validation command:
   -FFmpegRoot C:/sdk/ffmpeg-lgpl-shared `
   -VcpkgRoot C:/src/vcpkg
 
-./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.6'
+./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.7'
 ```
 
 The FFmpeg C2 patched shared SDK can be prepared with [scripts/build-windows-ffmpeg.sh](scripts/build-windows-ffmpeg.sh) from the FFmpeg 7.1.2 source archive; exact patch and coefficient fingerprints are checked during the build.

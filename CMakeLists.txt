@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(AC3DTSBridge VERSION 0.2.6 LANGUAGES CXX)
+project(AC3DTSBridge VERSION 0.2.7 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -72,6 +72,12 @@ if(BUILD_TESTING)
  target_compile_definitions(bridge_encoder_wake_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
  add_test(NAME ac3_encoder_event_contract COMMAND bridge_encoder_wake_tests)
  target_link_libraries(bridge_latency_tests PRIVATE bridge_windows_audio)
+ add_executable(bridge_dts_rate_tests tests/windows/dts_rate_test.cpp)
+ set_target_properties(bridge_dts_rate_tests PROPERTIES AUTOMOC OFF)
+ target_include_directories(bridge_dts_rate_tests PRIVATE ${PROJECT_SOURCE_DIR})
+ target_compile_definitions(bridge_dts_rate_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+ target_link_libraries(bridge_dts_rate_tests PRIVATE bridge_windows_audio)
+ add_test(NAME dts_core_rate_header_contract COMMAND bridge_dts_rate_tests)
 endif()
 add_executable(AC3DTSBridgeEngine engine/windows/main.cpp)
 target_link_libraries(AC3DTSBridgeEngine PRIVATE bridge_support bridge_windows_audio Qt6::Network)
@@ -89,6 +95,7 @@ add_executable(AC3DTSBridge WIN32
   app/windows/native/app_layout.cpp
   app/windows/native/app_input.cpp
   app/windows/native/app_smoke.cpp
+  app/windows/native/i18n.cpp
   app/windows/native/render_core.cpp
   app/windows/native/render_meter.cpp
   app/windows/native/platform.cpp

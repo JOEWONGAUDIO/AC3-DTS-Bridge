@@ -76,64 +76,62 @@ float App::measureHeight(const std::wstring& text, float size, int weight, float
 
 std::wstring App::stateText() const {
     std::wstring text;
-    if (!connected_) text = L"连接引擎…";
+    if (!connected_) text = i18n::tr(L"连接引擎…");
     else {
         switch (state_) {
-            case 1: text = L"正在启动"; break;
-            case 2: text = L"监听中"; break;
-            case 3: text = L"直通中"; break;
-            case 4: text = L"错误"; break;
-            case 5: text = L"重新连接"; break;
-            default: text = L"待机"; break;
+            case 1: text = i18n::tr(L"正在启动"); break;
+            case 2: text = i18n::tr(L"监听中"); break;
+            case 3: text = i18n::tr(L"直通中"); break;
+            case 4: text = i18n::tr(L"错误"); break;
+            case 5: text = i18n::tr(L"重新连接"); break;
+            default: text = i18n::tr(L"待机"); break;
         }
     }
     if (connected_ && state_ == 3) {
         if (latencyMs_ >= 0) {
             wchar_t buffer[48]{};
             std::swprintf(buffer, std::size(buffer), L"%.1f", latencyMs_);
-            text += L" · 延迟 ≈ ";
-            text += buffer;
-            text += L" ms";
+            text += i18n::tf(L" · 延迟 ≈ {0} ms", {buffer});
         } else {
-            text += L" · 延迟 --";
+            text += i18n::tr(L" · 延迟 --");
         }
-        if (ac3GamingRequested_) text += ac3GamingActive_ ? L" · 低延迟档" : L" · 稳定档";
+        if (ac3GamingRequested_) text += ac3GamingActive_ ? i18n::tr(L" · 低延迟档") : i18n::tr(L" · 稳定档");
     }
     return text;
 }
 
 std::wstring App::inputInfoText() const {
-    if (selectedInput_ < 0 || selectedInput_ >= int(inputs_.size())) return L"选择虚拟多声道输入或渲染端点回环";
+    if (selectedInput_ < 0 || selectedInput_ >= int(inputs_.size())) return i18n::tr(L"选择虚拟多声道输入或渲染端点回环");
     const Endpoint& input = inputs_[selectedInput_];
-    std::wstring text = std::to_wstring(input.channels) + L" 声道 · " + formatKhz(input.rate) + L" kHz";
+    std::wstring text = i18n::tf(L"{0} 声道 · {1} kHz", {std::to_wstring(input.channels), formatKhz(input.rate)});
     if (!input.problem.empty()) text += L" · " + input.problem;
     return text;
 }
 
 std::wstring App::outputInfoText() const {
-    if (selectedOutput_ < 0 || selectedOutput_ >= int(outputs_.size())) return L"请选择数字输出";
+    if (selectedOutput_ < 0 || selectedOutput_ >= int(outputs_.size())) return i18n::tr(L"请选择数字输出");
     const Endpoint& output = outputs_[selectedOutput_];
     return std::wstring(L"AC-3 ") + (output.ac3 ? L"✓" : L"—") + L" / DTS " + (output.dts ? L"✓" : L"—");
 }
 
 std::wstring App::startLabelText() const {
-    if (transitioning_) return L"请稍候…";
-    if (active_ && mode_ == L"start") return L"停止直通";
-    return L"开始直通";
+    if (transitioning_) return i18n::tr(L"请稍候…");
+    if (active_ && mode_ == L"start") return i18n::tr(L"停止直通");
+    return i18n::tr(L"开始直通");
 }
 
 std::wstring App::startDetailText() const {
-    if (!connected_) return L"正在连接音频引擎…";
+    if (!connected_) return i18n::tr(L"正在连接音频引擎…");
     if (active_) {
         switch (state_) {
-            case 1: return L"正在启动音频设备…";
-            case 5: return L"正在重新连接原设备…";
-            case 2: return L"仅监听输入电平";
-            default: return settings_.codec == L"ac3" ? L"正在输出 AC-3" : L"正在输出 DTS Core 5.1";
+            case 1: return i18n::tr(L"正在启动音频设备…");
+            case 5: return i18n::tr(L"正在重新连接原设备…");
+            case 2: return i18n::tr(L"仅监听输入电平");
+            default: return settings_.codec == L"ac3" ? i18n::tr(L"正在输出 AC-3") : i18n::tr(L"正在输出 DTS Core 5.1");
         }
     }
-    if (canUseCodec(settings_.codec)) return L"设备就绪，点击开始";
-    return L"请选择可用的输入与数字输出";
+    if (canUseCodec(settings_.codec)) return i18n::tr(L"设备就绪，点击开始");
+    return i18n::tr(L"请选择可用的输入与数字输出");
 }
 
 std::wstring App::gainText(int channel) const {
@@ -217,7 +215,7 @@ void App::layout() {
     float y = baseTop;
     float headerH = 54.0f;
     headerIcon_ = makeRect(contentLeft, y, 57.0f, headerH);
-    float settingsW = 16 + 16 + 6 + measureWidth(L"设置", 14, 400);
+    float settingsW = 16 + 16 + 6 + measureWidth(i18n::tr(L"设置"), 14, 400);
     settingsBtn_ = makeRect(contentRight - settingsW, y + (headerH - 44.0f) / 2, settingsW, 44.0f);
     std::wstring state = stateText();
     float pillW = std::max(40.0f, measureWidth(state, 14, 400) + 32.0f);
@@ -234,12 +232,12 @@ void App::layout() {
     routingCard_ = makeRect(contentLeft, codecCard_.bottom + 18.0f, leftW, routingH);
     float innerX = routingCard_.left + kCardPad;
     float innerRight = routingCard_.right - kCardPad;
-    float refreshW = measureWidth(L"刷新", 14, 400) + 32.0f;
+    float refreshW = measureWidth(i18n::tr(L"刷新"), 14, 400) + 32.0f;
     refreshBtn_ = makeRect(innerRight - refreshW, routingCard_.top + kCardPad + (row1H - 44.0f) / 2, refreshW, 44.0f);
     float row2Top = routingCard_.top + kCardPad + row1H + 16.0f;
     inputCombo_ = makeRect(innerX, row2Top + labelH + 9.0f, colW, 46.0f);
     {
-        std::wstring link = L"安装虚拟声卡驱动 ›";
+        std::wstring link = i18n::tr(L"安装虚拟声卡驱动 ›");
         float linkW = measureWidth(link, 11, 400);
         vbcLink_ = makeRect(innerX + colW - linkW, row2Top + 1.0f, linkW, 16.0f);
     }
@@ -247,7 +245,7 @@ void App::layout() {
     float rightColX = arrowX + 24.0f + 14.0f;
     outputCombo_ = makeRect(rightColX, row2Top + labelH + 9.0f, colW, 46.0f);
     float row3Top = row2Top + row2H + 16.0f;
-    float monitorW = measureWidth(L"监听电平", 14, 400) + 32.0f;
+    float monitorW = measureWidth(i18n::tr(L"监听电平"), 14, 400) + 32.0f;
     monitorBtn_ = makeRect(innerRight - monitorW, row3Top + (row3H - 44.0f) / 2, monitorW, 44.0f);
 
     float rightX = contentLeft + leftW + colGap;
@@ -258,7 +256,7 @@ void App::layout() {
     float mcInnerX = meterCard_.left + mcPad;
     float mcInnerW = rightW - 2 * mcPad;
     float headerRowH = 28.0f;
-    float viewW = measureWidth(L"查看输出", 11, 400) + 16.0f;
+    float viewW = measureWidth(i18n::tr(L"查看输出"), 11, 400) + 16.0f;
     meterViewBtn_ = makeRect(meterCard_.right - mcPad - viewW, meterCard_.top + mcPad, viewW, headerRowH);
     float metersTop = meterCard_.top + mcPad + headerRowH + 12.0f;
     float metersBottom = meterCard_.bottom - mcPad;
@@ -311,6 +309,13 @@ void App::layout() {
     if (settingsOpen_) layoutSettings();
 }
 
+std::wstring App::languageLabel() const {
+    std::wstring setting = i18n::normalizeSetting(pendingLanguage_);
+    if (setting == L"system")
+        return i18n::tf(L"跟随系统（{0}）", {std::wstring(i18n::displayName(L"system"))});
+    return i18n::displayName(setting);
+}
+
 void App::layoutSettings() {
     settingsItems_.clear();
     float dlgW = std::min(560.0f, std::max(380.0f, width_ - 40.0f));
@@ -318,19 +323,19 @@ void App::layoutSettings() {
     float innerW = dlgW - 48.0f;
     const float headerH = 52.0f, footerH = 64.0f, gap = 18.0f;
     const std::wstring toggleLabels[5] = {
-        L"登录时启动", L"登录时仅托盘启动并自动直通", L"启动后自动开启直通",
-        L"设备中断后尝试重新连接", L"低延迟模式（AC3 / DTS，实验）"
+        i18n::tr(L"登录时启动"), i18n::tr(L"登录时仅托盘启动并自动直通"), i18n::tr(L"启动后自动开启直通"),
+        i18n::tr(L"设备中断后尝试重新连接"), i18n::tr(L"低延迟模式（AC3 / DTS，实验）")
     };
     const std::wstring buttonLabels[5] = {
-        L"管理 Windows 登录启动", L"打开 Windows 声音设置", L"复制诊断", L"日志文件夹",
-        L"打开 VB-CABLE 官方下载页面"
+        i18n::tr(L"管理 Windows 登录启动"), i18n::tr(L"打开 Windows 声音设置"), i18n::tr(L"复制诊断"), i18n::tr(L"日志文件夹"),
+        i18n::tr(L"打开 VB-CABLE 官方下载页面")
     };
     const std::wstring numberLabels[6] = {L"FL", L"FR", L"C", L"LFE", L"SL", L"SR"};
-    const std::wstring minimizedDesc = L"开启后，登录时不弹出主界面，使用已保存的设备和格式自动直通；可从系统托盘恢复窗口。";
-    const std::wstring gamingDesc = L"停止直通后可切换，下次开始生效。缩小稳态成包队列与预填等待，降低 AC3 和 DTS 延迟；编码音质参数不变。重负载时更容易断音，出现欠载后本次会话自动用稳定档恢复。仅支持小缓冲录制输入；首次会先发送静音预热，实际降幅以顶部数值为准。";
-    const std::wstring inputDesc = L"5.1 编码需要至少六声道、48 kHz 的输入设备。可选择虚拟音频录制端点或多声道渲染端点的 Loopback。普通双声道 VB-CABLE 无法提供独立 5.1。";
-    const std::wstring vbcDesc = L"本软件不内置 VB-CABLE 驱动。请点击下方按钮，在默认浏览器中打开 VB-CABLE 官方下载页面，自行下载并以管理员身份安装驱动，安装完成后重启电脑。随后在主界面“音频路由 → 虚拟输入 / 系统回环”中选择“CABLE Output (VB-Audio Virtual Cable)”，并在 Windows 声音设置中将要采集的播放设备（游戏/系统声音）设为“CABLE Input (VB-Audio Virtual Cable)”。";
-    const std::wstring diagDesc = L"AC-3 / DTS 都有编码及设备缓冲延迟，不承诺 10 ms 内。DTS 使用 C2 编码器；HDMI / S/PDIF 的驱动及功放兼容性需实机验证。";
+    const std::wstring minimizedDesc = i18n::tr(L"开启后，登录时不弹出主界面，使用已保存的设备和格式自动直通；可从系统托盘恢复窗口。");
+    const std::wstring gamingDesc = i18n::tr(L"停止直通后可切换，下次开始生效。缩小稳态成包队列与预填等待，降低 AC3 和 DTS 延迟；编码音质参数不变。重负载时更容易断音，出现欠载后本次会话自动用稳定档恢复。仅支持小缓冲录制输入；首次会先发送静音预热，实际降幅以顶部数值为准。");
+    const std::wstring inputDesc = i18n::tr(L"5.1 编码需要至少六声道、48 kHz 的输入设备。推荐按以下顺序配置：\n① Windows 设置 → 系统 → 声音 → 输出，把「CABLE Input (VB-Audio Virtual Cable)」设为默认输出，游戏与系统声音才会送进该虚拟设备；\n② 在「更多声音设置 → 播放」中打开该设备的属性，把默认格式设为 48 kHz，并在「配置扬声器」中把声道设为 5.1 环绕；驱动不支持多声道时，请改用多声道渲染端点的 Loopback；\n③ 回到本软件「音频路由 → 虚拟输入 / 系统回环」，输入选择「CABLE Output (VB-Audio Virtual Cable)」，数字输出选择 HDMI / S/PDIF 设备。\n普通双声道 VB-CABLE 无法提供独立 5.1。");
+    const std::wstring vbcDesc = i18n::tr(L"本软件不内置 VB-CABLE 驱动。请点击下方按钮，在默认浏览器中打开 VB-CABLE 官方下载页面，自行下载并以管理员身份安装驱动，安装完成后重启电脑。随后在主界面“音频路由 → 虚拟输入 / 系统回环”中选择“CABLE Output (VB-Audio Virtual Cable)”，并在 Windows 声音设置中将要采集的播放设备（游戏/系统声音）设为“CABLE Input (VB-Audio Virtual Cable)”。");
+    const std::wstring diagDesc = i18n::tr(L"AC-3 / DTS 都有编码及设备缓冲延迟，不承诺 10 ms 内。DTS 使用 C2 编码器；HDMI / S/PDIF 的驱动及功放兼容性需实机验证。");
 
     auto buildContent = [&](float scroll, bool store, float bodyTop, float left) -> float {
         float y = 0.0f;
@@ -351,23 +356,25 @@ void App::layoutSettings() {
             float labelH = measureHeight(toggleLabels[index], 14, 400, innerW);
             add(2, index, toggleLabels[index], labelH + 4.0f + 20.0f);
         };
-        section(L"启动与连接");
+        section(i18n::tr(L"界面语言"));
+        add(7, 0, languageLabel(), 40.0f);
+        section(i18n::tr(L"启动与连接"));
         toggle(0);
         toggle(1);
         paragraph(minimizedDesc);
         add(3, 0, buttonLabels[0], 40.0f);
         toggle(2);
         toggle(3);
-        section(L"延迟优化");
+        section(i18n::tr(L"延迟优化"));
         toggle(4);
         paragraph(gamingDesc);
-        section(L"虚拟音频驱动（VB-CABLE）");
+        section(i18n::tr(L"虚拟音频驱动（VB-CABLE）"));
         paragraph(vbcDesc);
         add(3, 4, buttonLabels[4], 40.0f);
-        section(L"多声道输入");
+        section(i18n::tr(L"多声道输入"));
         paragraph(inputDesc);
         add(3, 1, buttonLabels[1], 40.0f);
-        section(L"输入声道映射");
+        section(i18n::tr(L"输入声道映射"));
         float colW = std::min(76.0f, (innerW - 5 * 8.0f) / 6.0f);
         float numHeight = 56.0f;
         if (store) {
@@ -381,7 +388,7 @@ void App::layoutSettings() {
             }
         }
         y += numHeight + gap;
-        section(L"诊断");
+        section(i18n::tr(L"诊断"));
         paragraph(diagDesc);
         float w0 = measureWidth(buttonLabels[2], 14, 400) + 32.0f;
         float w1 = measureWidth(buttonLabels[3], 14, 400) + 32.0f;
@@ -409,8 +416,8 @@ void App::layoutSettings() {
     dlgRect_ = makeRect((width_ - dlgW) / 2.0f, (height_ - dlgH) / 2.0f, dlgW, dlgH);
     dlgBody_ = makeRect(dlgRect_.left + 24.0f, dlgRect_.top + headerH, innerW, bodyViewportH);
     dlgClose_ = makeRect(dlgRect_.right - 16.0f - 32.0f, dlgRect_.top + 12.0f, 32.0f, 32.0f);
-    float saveW = measureWidth(L"保存", 14, 400) + 32.0f;
-    float cancelW = measureWidth(L"取消", 14, 400) + 32.0f;
+    float saveW = measureWidth(i18n::tr(L"保存"), 14, 400) + 32.0f;
+    float cancelW = measureWidth(i18n::tr(L"取消"), 14, 400) + 32.0f;
     float buttonY = dlgRect_.bottom - footerH + (footerH - 40.0f) / 2.0f;
     dlgSave_ = makeRect(dlgRect_.right - 24.0f - saveW, buttonY, saveW, 40.0f);
     dlgCancel_ = makeRect(dlgSave_.left - 8.0f - cancelW, buttonY, cancelW, 40.0f);

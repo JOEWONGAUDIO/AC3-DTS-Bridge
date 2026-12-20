@@ -12,6 +12,7 @@
 #include <wincodec.h>
 #include <wrl/client.h>
 #include "platform.h"
+#include "i18n.h"
 #include <array>
 #include <memory>
 #include <string>
@@ -180,6 +181,7 @@ private:
     bool settingsOpen_ = false;
     float settingsAnim_ = 0, settingsScroll_ = 0, settingsMaxScroll_ = 0;
     bool setLogin_ = false, setMin_ = false, setAuto_ = false, setReconnect_ = false, setGaming_ = false;
+    std::wstring pendingLanguage_ = L"system";
     std::wstring setNumText_[6];
     int setFocusNum_ = -1;
     std::wstring setNote_;
@@ -191,7 +193,7 @@ private:
     bool dlgScrollVisible_ = false;
     bool draggingDlgScroll_ = false;
     struct SettingItem {
-        int kind = 0; // 0 section, 1 paragraph, 2 toggle, 3 button, 4 number, 5 tools, 6 note
+        int kind = 0; // 0 section, 1 paragraph, 2 toggle, 3 button, 4 number, 5 tools, 6 note, 7 language selector
         int index = 0;
         D2D1_RECT_F rect{};
         std::wstring text;
@@ -207,7 +209,7 @@ private:
         C_Clip0, C_Clip5 = C_Clip0 + 5, C_Solo0, C_Solo5 = C_Solo0 + 5, C_Fader0, C_Fader5 = C_Fader0 + 5,
         C_DlgClose, C_DlgSave, C_DlgCancel, C_DlgToggle0, C_DlgToggle4 = C_DlgToggle0 + 4,
         C_DlgButton0, C_DlgButton4 = C_DlgButton0 + 4, C_DlgNum0, C_DlgNum5 = C_DlgNum0 + 5,
-        C_DlgScroll, C_MainScroll, C_Count
+        C_DlgLanguage, C_DlgScroll, C_MainScroll, C_Count
     };
     std::array<float, C_Count> hover_{}, press_{};
     float toggleAnim_[5] = {0, 0, 0, 0, 0};
@@ -271,6 +273,8 @@ private:
     void closeSettings();
     void saveSettingsDialog();
     void layoutSettings();
+    std::wstring languageLabel() const;
+    void openLanguageMenu();
 
     // Layout / rendering
     std::wstring stateText() const;

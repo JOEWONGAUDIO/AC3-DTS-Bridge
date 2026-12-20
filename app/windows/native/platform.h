@@ -47,6 +47,7 @@ struct Settings {
     bool outputMeter = false;
     bool reconnect = true;
     std::array<int, 6> mapping{0, 1, 2, 3, 4, 5};
+    std::wstring language = L"system";
     bool writable = true;
     std::wstring loadError;
     std::wstring filePath;

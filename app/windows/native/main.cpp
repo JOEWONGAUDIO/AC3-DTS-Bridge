@@ -45,6 +45,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         showEvent = CreateEventW(nullptr, FALSE, FALSE, showName.c_str());
 
         ac3::Settings publicSettings = ac3::Settings::load();
+        ac3::i18n::setLanguage(publicSettings.language);
         ac3::StartupPolicy publicPolicy = ac3::StartupPolicy::resolve(publicSettings, login, smoke);
         bool startMinimized = publicPolicy.minimized || (smoke && testMinimized);
 

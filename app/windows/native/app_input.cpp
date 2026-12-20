@@ -41,6 +41,8 @@ int App::controlAt(float x, float y) const {
             } else if (item.kind == 4) {
                 D2D1_RECT_F field = makeRect(r.left, r.bottom - 32.0f, r.right - r.left, 32.0f);
                 if (inside(field, x, y)) return C_DlgNum0 + item.index;
+            } else if (item.kind == 7) {
+                if (inside(r, x, y)) return C_DlgLanguage;
             }
         }
         return -1;
@@ -349,6 +351,7 @@ void App::openSettings(bool focusVbCable) {
     setAuto_ = settings_.autoEncode;
     setReconnect_ = settings_.reconnect;
     setGaming_ = settings_.ac3Gaming;
+    pendingLanguage_ = i18n::normalizeSetting(settings_.language);
     for (int i = 0; i < 6; ++i) setNumText_[i] = std::to_wstring(settings_.mapping[i] + 1);
     toggleAnim_[0] = setLogin_ ? 1.0f : 0.0f;
     toggleAnim_[1] = setMin_ ? 1.0f : 0.0f;
@@ -380,9 +383,52 @@ void App::openSettings(bool focusVbCable) {
 
 void App::closeSettings() {
     settingsOpen_ = false;
+    i18n::setLanguage(settings_.language);
+    pendingLanguage_ = i18n::normalizeSetting(settings_.language);
     setFocusNum_ = -1;
     pressed_ = -1;
     dirty_ = true;
+}
+
+void App::openLanguageMenu() {
+    HMENU menu = CreatePopupMenu();
+    if (!menu) return;
+    std::wstring current = i18n::normalizeSetting(pendingLanguage_);
+    std::wstring systemLabel = i18n::tf(L"跟随系统（{0}）", {std::wstring(i18n::displayName(L"system"))});
+    AppendMenuW(menu, MF_STRING | (current == L"system" ? MF_CHECKED : 0), 1, systemLabel.c_str());
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    const auto& options = i18n::languageOptions();
+    for (size_t i = 0; i < options.size(); ++i) {
+        UINT flags = MF_STRING | ((current == options[i].code) ? MF_CHECKED : 0);
+        AppendMenuW(menu, flags, UINT(2 + i), options[i].name);
+    }
+    D2D1_RECT_F anchor{};
+    bool found = false;
+    for (const SettingItem& item : settingsItems_) {
+        if (item.kind == 7) { anchor = item.rect; found = true; break; }
+    }
+    if (!found) { DestroyMenu(menu); return; }
+    POINT pt{};
+    pt.x = LONG(anchor.left);
+    pt.y = LONG(anchor.bottom);
+    pt.x = LONG(float(pt.x) * float(dpi_) / 96.0f);
+    pt.y = LONG(float(pt.y) * float(dpi_) / 96.0f);
+    ClientToScreen(hwnd_, &pt);
+    SetForegroundWindow(hwnd_);
+    UINT command = UINT(TrackPopupMenuEx(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_LEFTALIGN | TPM_TOPALIGN,
+        pt.x, pt.y, hwnd_, nullptr));
+    PostMessageW(hwnd_, WM_NULL, 0, 0);
+    DestroyMenu(menu);
+    if (!command) return;
+    std::wstring selected;
+    if (command == 1) selected = L"system";
+    else if (command >= 2 && command < 2 + options.size()) selected = options[command - 2].code;
+    else return;
+    pendingLanguage_ = selected;
+    i18n::setLanguage(pendingLanguage_);
+    layout();
+    dirty_ = true;
+    render();
 }
 
 void App::saveSettingsDialog() {
@@ -399,7 +445,7 @@ void App::saveSettingsDialog() {
             for (int j = 0; j < i; ++j) if (values[i] == values[j]) { valid = false; break; }
     }
     if (!valid) {
-        setNote_ = L"请输入六个不同的 1–32 声道编号。";
+        setNote_ = i18n::tr(L"请输入六个不同的 1–32 声道编号。");
         settingsScroll_ = 1.0e9f;
         layoutSettings();
         settingsScroll_ = clampf(settingsScroll_, 0.0f, settingsMaxScroll_);
@@ -413,6 +459,8 @@ void App::saveSettingsDialog() {
         settings_.autoEncode = setAuto_;
         settings_.reconnect = setReconnect_;
         settings_.ac3Gaming = setGaming_;
+        settings_.language = i18n::normalizeSetting(pendingLanguage_);
+        i18n::setLanguage(settings_.language);
         for (int i = 0; i < 6; ++i) settings_.mapping[i] = values[i] - 1;
         settings_.save();
         settingsOpen_ = false;
@@ -496,6 +544,8 @@ void App::handleControlClick(int id) {
         closeSettings();
     } else if (id == C_DlgSave) {
         saveSettingsDialog();
+    } else if (id == C_DlgLanguage) {
+        openLanguageMenu();
     } else if (id >= C_DlgToggle0 && id <= C_DlgToggle4) {
         int index = id - C_DlgToggle0;
         if (index == 0) setLogin_ = !setLogin_;
@@ -551,7 +601,7 @@ void App::tick() {
         wantRender = true;
     }
     if (stopping_ && now > stopDeadline_) {
-        finishStop(false, L"等待引擎停止超时");
+        finishStop(false, i18n::tr(L"等待引擎停止超时"));
         wantRender = true;
     }
     // Login auto-start can race audio device readiness; retry once if the engine

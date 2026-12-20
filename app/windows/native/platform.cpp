@@ -1,4 +1,5 @@
 #include "platform.h"
+#include "i18n.h"
 #include <windows.h>
 #include <bcrypt.h>
 #include <sddl.h>
@@ -40,7 +41,7 @@ std::wstring formatWin32Error(unsigned long code) {
     wchar_t* buffer = nullptr;
     DWORD n = FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
         nullptr, code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<wchar_t*>(&buffer), 0, nullptr);
-    std::wstring text = n && buffer ? std::wstring(buffer, n) : (L"错误 " + std::to_wstring(code));
+    std::wstring text = n && buffer ? std::wstring(buffer, n) : i18n::tf(L"错误 {0}", {std::to_wstring(code)});
     if (buffer) LocalFree(buffer);
     while (!text.empty() && (text.back() == L'\r' || text.back() == L'\n' || text.back() == L' ')) text.pop_back();
     return text;
@@ -125,14 +126,14 @@ Settings Settings::load(const std::wstring& path) {
         DWORD err = GetLastError();
         if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND) return s;
         s.writable = false;
-        s.loadError = L"配置无法读取，已保留原文件：" + formatWin32Error(err);
+        s.loadError = i18n::tf(L"配置无法读取，已保留原文件：{0}", {formatWin32Error(err)});
         return s;
     }
     LARGE_INTEGER size{};
     if (!GetFileSizeEx(file, &size) || size.QuadPart < 0 || size.QuadPart > 4 * 1024 * 1024) {
         CloseHandle(file);
         s.writable = false;
-        s.loadError = L"配置无法读取，已保留原文件：文件过大或无法读取";
+        s.loadError = i18n::tf(L"配置无法读取，已保留原文件：{0}", {i18n::tr(L"文件过大或无法读取")});
         return s;
     }
     std::string bytes(static_cast<size_t>(size.QuadPart), '\0');
@@ -141,7 +142,7 @@ Settings Settings::load(const std::wstring& path) {
         DWORD err = GetLastError();
         CloseHandle(file);
         s.writable = false;
-        s.loadError = L"配置无法读取，已保留原文件：" + formatWin32Error(err);
+        s.loadError = i18n::tf(L"配置无法读取，已保留原文件：{0}", {formatWin32Error(err)});
         return s;
     }
     CloseHandle(file);
@@ -160,6 +161,8 @@ Settings Settings::load(const std::wstring& path) {
         if (!readJsonString(root, L"codec", parsed.codec)) throw std::runtime_error("codec");
         if (!readJsonString(root, L"inputId", parsed.inputId)) throw std::runtime_error("inputId");
         if (!readJsonString(root, L"outputId", parsed.outputId)) throw std::runtime_error("outputId");
+        const json::Json* language = root.findCI(L"language");
+        if (language && language->isString() && i18n::isValidSetting(language->string)) parsed.language = language->string;
         if (!readJsonBool(root, L"loopback", parsed.loopback)) throw std::runtime_error("loopback");
         if (!readJsonBool(root, L"autoEncode", parsed.autoEncode)) throw std::runtime_error("autoEncode");
         if (!readJsonBool(root, L"minimizeOnLogin", parsed.minimizeOnLogin)) throw std::runtime_error("minimizeOnLogin");
@@ -190,7 +193,7 @@ Settings Settings::load(const std::wstring& path) {
         Settings invalid;
         invalid.filePath = s.filePath;
         invalid.writable = false;
-        invalid.loadError = L"配置无法读取，已保留原文件：" + json::utf8ToWide(ex.what());
+        invalid.loadError = i18n::tf(L"配置无法读取，已保留原文件：{0}", {json::utf8ToWide(ex.what())});
         return invalid;
     }
 }
@@ -205,7 +208,7 @@ void Settings::validate() const {
     for (double value : gainDb)
         if (!std::isfinite(value) || value < -12.0 || value > 12.0) gainsValid = false;
     if (schemaVersion != 2 || (codec != L"ac3" && codec != L"dts") || !mappingValid || !gainsValid)
-        throw AppError(L"配置版本、编码格式或声道映射无效");
+        throw AppError(i18n::tr(L"配置版本、编码格式或声道映射无效"));
 }
 
 void Settings::save() {
@@ -216,6 +219,7 @@ void Settings::save() {
     root.set(L"codec", json::Json::makeString(codec));
     root.set(L"inputId", json::Json::makeString(inputId));
     root.set(L"outputId", json::Json::makeString(outputId));
+    root.set(L"language", json::Json::makeString(i18n::normalizeSetting(language)));
     root.set(L"loopback", json::Json::makeBool(loopback));
     root.set(L"autoEncode", json::Json::makeBool(autoEncode));
     root.set(L"minimizeOnLogin", json::Json::makeBool(minimizeOnLogin));
@@ -281,7 +285,7 @@ bool LoginStartup::enabled() {
 void LoginStartup::set(bool enable) {
     HKEY key = nullptr;
     if (RegCreateKeyExW(HKEY_CURRENT_USER, kRunKey, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) != ERROR_SUCCESS)
-        throw AppError(L"无法写入当前用户登录启动设置");
+        throw AppError(i18n::tr(L"无法写入当前用户登录启动设置"));
     LONG rc = ERROR_SUCCESS;
     if (enable) {
         std::wstring command = L"\"" + exePath() + L"\" --login";
@@ -292,20 +296,20 @@ void LoginStartup::set(bool enable) {
         if (rc == ERROR_FILE_NOT_FOUND) rc = ERROR_SUCCESS;
     }
     RegCloseKey(key);
-    if (rc != ERROR_SUCCESS) throw AppError(L"无法写入当前用户登录启动设置");
+    if (rc != ERROR_SUCCESS) throw AppError(i18n::tr(L"无法写入当前用户登录启动设置"));
 }
 
 // ------------------------------ Pipe client ------------------------------
 
 static std::vector<BYTE> currentUserSid() {
     HANDLE token = nullptr;
-    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) throw AppError(L"无法取得用户 SID");
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) throw AppError(i18n::tr(L"无法取得用户 SID"));
     DWORD bytes = 0;
     GetTokenInformation(token, TokenUser, nullptr, 0, &bytes);
     std::vector<BYTE> storage(bytes);
     if (!bytes || !GetTokenInformation(token, TokenUser, storage.data(), bytes, &bytes)) {
         CloseHandle(token);
-        throw AppError(L"无法取得用户 SID");
+        throw AppError(i18n::tr(L"无法取得用户 SID"));
     }
     CloseHandle(token);
     auto* user = reinterpret_cast<TOKEN_USER*>(storage.data());
@@ -320,7 +324,7 @@ std::wstring PipeClient::userKey() {
     if (!cached.empty()) return cached;
     auto sid = currentUserSid();
     LPWSTR text = nullptr;
-    if (!ConvertSidToStringSidW(sid.data(), &text)) throw AppError(L"无法取得用户 SID");
+    if (!ConvertSidToStringSidW(sid.data(), &text)) throw AppError(i18n::tr(L"无法取得用户 SID"));
     std::string utf8 = json::wideToUtf8(text);
     LocalFree(text);
     BCRYPT_ALG_HANDLE alg = nullptr;
@@ -332,7 +336,7 @@ std::wstring PipeClient::userKey() {
         BCryptFinishHash(hash, digest, 32, 0) != 0) {
         if (hash) BCryptDestroyHash(hash);
         if (alg) BCryptCloseAlgorithmProvider(alg, 0);
-        throw AppError(L"无法计算用户标识");
+        throw AppError(i18n::tr(L"无法计算用户标识"));
     }
     BCryptDestroyHash(hash);
     BCryptCloseAlgorithmProvider(alg, 0);
@@ -403,14 +407,14 @@ void PipeClient::launchEngine() {
     std::wstring dir = exeDirectory();
     std::wstring engine = dir + L"\\AC3DTSBridgeEngine.exe";
     if (GetFileAttributesW(engine.c_str()) == INVALID_FILE_ATTRIBUTES)
-        throw AppError(L"缺少 AC3DTSBridgeEngine.exe，请使用完整发布目录");
+        throw AppError(i18n::tr(L"缺少 AC3DTSBridgeEngine.exe，请使用完整发布目录"));
     std::wstring command = L"\"" + engine + L"\" --serve";
     STARTUPINFOW si{};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
     if (!CreateProcessW(engine.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr,
             dir.c_str(), &si, &pi))
-        throw AppError(L"无法启动音频引擎：" + formatWin32Error(GetLastError()));
+        throw AppError(i18n::tf(L"无法启动音频引擎：{0}", {formatWin32Error(GetLastError())}));
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
 }
@@ -418,52 +422,52 @@ void PipeClient::launchEngine() {
 bool PipeClient::verifyServerUser(void* handlePtr) {
     HANDLE pipe = static_cast<HANDLE>(handlePtr);
     ULONG pid = 0;
-    if (!GetNamedPipeServerProcessId(pipe, &pid) || pid == 0) throw AppError(L"无法验证引擎进程");
+    if (!GetNamedPipeServerProcessId(pipe, &pid) || pid == 0) throw AppError(i18n::tr(L"无法验证引擎进程"));
     HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
-    if (!process) throw AppError(L"无法验证引擎进程");
+    if (!process) throw AppError(i18n::tr(L"无法验证引擎进程"));
     HANDLE token = nullptr;
-    if (!OpenProcessToken(process, TOKEN_QUERY, &token)) { CloseHandle(process); throw AppError(L"无法验证引擎用户"); }
+    if (!OpenProcessToken(process, TOKEN_QUERY, &token)) { CloseHandle(process); throw AppError(i18n::tr(L"无法验证引擎用户")); }
     DWORD bytes = 0;
     GetTokenInformation(token, TokenUser, nullptr, 0, &bytes);
     std::vector<BYTE> storage(bytes);
     bool ok = bytes && GetTokenInformation(token, TokenUser, storage.data(), bytes, &bytes);
     CloseHandle(token);
     CloseHandle(process);
-    if (!ok) throw AppError(L"无法验证引擎用户");
+    if (!ok) throw AppError(i18n::tr(L"无法验证引擎用户"));
     auto* serverUser = reinterpret_cast<TOKEN_USER*>(storage.data());
     auto current = currentUserSid();
-    if (!EqualSid(serverUser->User.Sid, current.data())) throw AppError(L"引擎不属于当前用户");
+    if (!EqualSid(serverUser->User.Sid, current.data())) throw AppError(i18n::tr(L"引擎不属于当前用户"));
     return true;
 }
 
 bool PipeClient::sendInternal(const std::string& utf8Line) {
     std::lock_guard<std::mutex> guard(writeMutex_);
     HANDLE pipe = static_cast<HANDLE>(handle_.load(std::memory_order_acquire));
-    if (!pipe || !connected_.load(std::memory_order_acquire)) throw AppError(L"引擎未连接");
+    if (!pipe || !connected_.load(std::memory_order_acquire)) throw AppError(i18n::tr(L"引擎未连接"));
     HANDLE event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-    if (!event) throw AppError(L"引擎写入失败：" + formatWin32Error(GetLastError()));
+    if (!event) throw AppError(i18n::tf(L"引擎写入失败：{0}", {formatWin32Error(GetLastError())}));
     OVERLAPPED ov{};
     ov.hEvent = event;
     BOOL result = WriteFile(pipe, utf8Line.data(), DWORD(utf8Line.size()), nullptr, &ov);
     if (!result && GetLastError() != ERROR_IO_PENDING) {
         DWORD err = GetLastError();
         CloseHandle(event);
-        throw AppError(L"引擎写入失败：" + formatWin32Error(err));
+        throw AppError(i18n::tf(L"引擎写入失败：{0}", {formatWin32Error(err)}));
     }
     if (!result) {
         DWORD wait = WaitForSingleObject(event, 2000);
         if (wait != WAIT_OBJECT_0) {
             CancelIoEx(pipe, &ov);
             CloseHandle(event);
-            throw AppError(L"引擎写入超时");
+            throw AppError(i18n::tr(L"引擎写入超时"));
         }
     }
     DWORD written = 0;
     BOOL done = GetOverlappedResult(pipe, &ov, &written, FALSE);
     DWORD err = done ? 0 : GetLastError();
     CloseHandle(event);
-    if (!done) throw AppError(L"引擎写入失败：" + formatWin32Error(err));
-    if (written != utf8Line.size()) throw AppError(L"引擎写入不完整");
+    if (!done) throw AppError(i18n::tf(L"引擎写入失败：{0}", {formatWin32Error(err)}));
+    if (written != utf8Line.size()) throw AppError(i18n::tr(L"引擎写入不完整"));
     return true;
 }
 
@@ -484,7 +488,7 @@ void PipeClient::run() {
             if (!ok) {
                 launchEngine();
                 ok = openPipe(5000, raw);
-                if (!ok) throw AppError(L"连接引擎超时");
+                if (!ok) throw AppError(i18n::tr(L"连接引擎超时"));
             }
             pipe = static_cast<HANDLE>(raw);
             if (stop_.load()) { CloseHandle(pipe); pipe = nullptr; break; }
@@ -498,7 +502,7 @@ void PipeClient::run() {
             sendInternal("{\"version\":2,\"command\":\"info\"}\n");
 
             HANDLE readEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-            if (!readEvent) throw AppError(L"无法创建读取事件");
+            if (!readEvent) throw AppError(i18n::tr(L"无法创建读取事件"));
             try {
                 std::string line;
                 line.reserve(4096);
@@ -517,19 +521,19 @@ void PipeClient::run() {
                                 CancelIoEx(pipe, &ov);
                                 GetOverlappedResult(pipe, &ov, &count, TRUE);
                                 if (stop_.load()) break;
-                                throw AppError(L"等待引擎响应超时");
+                                throw AppError(i18n::tr(L"等待引擎响应超时"));
                             }
                             if (!GetOverlappedResult(pipe, &ov, &count, FALSE)) {
                                 DWORD readErr = GetLastError();
                                 if (stop_.load() || readErr == ERROR_OPERATION_ABORTED || readErr == ERROR_BROKEN_PIPE) break;
-                                throw AppError(L"引擎已断开");
+                                throw AppError(i18n::tr(L"引擎已断开"));
                             }
                         } else {
                             if (stop_.load() || err == ERROR_OPERATION_ABORTED || err == ERROR_BROKEN_PIPE) break;
-                            throw AppError(L"读取引擎失败：" + formatWin32Error(err));
+                            throw AppError(i18n::tf(L"读取引擎失败：{0}", {formatWin32Error(err)}));
                         }
                     }
-                    if (count == 0) { if (stop_.load()) break; throw AppError(L"引擎已断开"); }
+                    if (count == 0) { if (stop_.load()) break; throw AppError(i18n::tr(L"引擎已断开")); }
                     for (DWORD i = 0; i < count; ++i) {
                         char c = buffer[i];
                         if (c == '\n') {
@@ -538,15 +542,15 @@ void PipeClient::run() {
                             try {
                                 message = json::parse(line);
                             } catch (const std::exception& ex) {
-                                throw AppError(L"引擎响应无法解析：" + json::utf8ToWide(ex.what()));
+                                throw AppError(i18n::tf(L"引擎响应无法解析：{0}", {json::utf8ToWide(ex.what())}));
                             }
                             line.clear();
                             const json::Json* version = message.find(L"version");
                             if (!message.isObject() || !version || !version->isNumber() || version->number != 2)
-                                throw AppError(L"引擎协议不兼容");
+                                throw AppError(i18n::tr(L"引擎协议不兼容"));
                             if (onMessage) onMessage(message);
                         } else {
-                            if (line.size() >= 65536) throw AppError(L"引擎消息过大");
+                            if (line.size() >= 65536) throw AppError(i18n::tr(L"引擎消息过大"));
                             line.push_back(c);
                         }
                     }

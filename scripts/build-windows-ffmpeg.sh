@@ -53,11 +53,17 @@ if ! git_apply_ffmpeg --reverse --check "$c2_patch" 2>/dev/null; then
  git_apply_ffmpeg --check "$c2_patch"
  git_apply_ffmpeg "$c2_patch"
 fi
+rate_patch=$(normalize_patch ffmpeg-7.1.2-dca-rate-consistency.patch)
+if ! git_apply_ffmpeg --reverse --check "$rate_patch" 2>/dev/null; then
+ git_apply_ffmpeg --check "$rate_patch"
+ git_apply_ffmpeg "$rate_patch"
+fi
 dcaenc=ffmpeg-7.1.2/libavcodec/dcaenc.c
 if [ -z "$(sed -n '/const int chi = ch < c->fullband_channels ? c->channel_order_tab\[ch\]/p' "$dcaenc")" ] ||
    [ -z "$(sed -n '/bridge_lfe_fir_c2/p' "$dcaenc")" ] ||
+   [ -z "$(sed -n '/declared_bits/p' "$dcaenc")" ] ||
    [ ! -f ffmpeg-7.1.2/libavcodec/bridge_lfe_fir_c2.h ]; then
- echo 'FFmpeg source verification failed: required DTS LFE patches are not applied.' >&2; exit 2
+ echo 'FFmpeg source verification failed: required DTS LFE/RATE patches are not applied.' >&2; exit 2
 fi
 mkdir -p build sdk
 prefix=$(cd sdk && pwd)
@@ -80,6 +86,7 @@ cp ../ffmpeg-7.1.2/COPYING.LGPLv2.1 "$prefix/share/licenses/ffmpeg/"
 mkdir -p "$prefix/share/bridge"
 cp "$script_root/../third_party/patches/dts-c2-fir.json" "$prefix/share/bridge/"
 cp "$c2_patch" "$prefix/share/licenses/ffmpeg/"
+cp "$rate_patch" "$prefix/share/licenses/ffmpeg/"
 cp "$lfe_patch" "$prefix/share/licenses/ffmpeg/"
 sha256sum "$prefix/bin/avcodec-61.dll" | cut -d ' ' -f 1 > "$prefix/share/bridge/avcodec-61.sha256"
 printf 'LGPL shared FFmpeg SDK: %s\n' "$(cygpath -m "$prefix")"
