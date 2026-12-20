@@ -110,8 +110,11 @@ Typical build and validation command:
   -FFmpegRoot C:/sdk/ffmpeg-lgpl-shared `
   -VcpkgRoot C:/src/vcpkg
 
-./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.7'
+./scripts/validate-windows.ps1
+./scripts/build-installer.ps1 -ISCC 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe'
 ```
+
+The version and `dist/windows/AC3-DTS Bridge <version>` directory name are read from the `project(... VERSION ...)` line in [CMakeLists.txt](CMakeLists.txt) by [scripts/version.ps1](scripts/version.ps1). Do not hardcode them in build, validation, installer or CI commands; the workflow receives the staged directory through `build-windows.ps1` GitHub Actions outputs.
 
 The FFmpeg C2 patched shared SDK can be prepared with [scripts/build-windows-ffmpeg.sh](scripts/build-windows-ffmpeg.sh) from the FFmpeg 7.1.2 source archive; exact patch and coefficient fingerprints are checked during the build.
 

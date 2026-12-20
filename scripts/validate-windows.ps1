@@ -1,7 +1,16 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$AppDirectory, [switch]$SkipGui)
+param([string]$AppDirectory, [switch]$SkipGui)
 $ErrorActionPreference = 'Stop'
-$AppDirectory = (Resolve-Path $AppDirectory).Path
+. (Join-Path $PSScriptRoot 'version.ps1')
+$projectRoot = Split-Path $PSScriptRoot -Parent
+$version = Get-BridgeVersion -ProjectRoot $projectRoot
+if ([string]::IsNullOrWhiteSpace($AppDirectory)) {
+ $AppDirectory = Get-BridgeDistDirectory -ProjectRoot $projectRoot -Version $version
+}
+if (-not (Test-Path -LiteralPath $AppDirectory)) {
+ throw "App directory not found: $AppDirectory. Expected the staged output for version $version from CMakeLists.txt; run scripts/build-windows.ps1 first."
+}
+$AppDirectory = (Resolve-Path -LiteralPath $AppDirectory).Path
 $evidence = Join-Path $AppDirectory 'validation'; New-Item -ItemType Directory -Force $evidence | Out-Null
 $name = 'AC3DTSBridge.windows.test.' + [guid]::NewGuid().ToString('N')
 $process = Start-Process -FilePath (Join-Path $AppDirectory 'AC3DTSBridgeEngine.exe') -ArgumentList @('--serve','--ipc-name',$name) -PassThru -WindowStyle Hidden

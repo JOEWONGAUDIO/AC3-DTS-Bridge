@@ -110,8 +110,11 @@ AC3-DTS Bridge 从虚拟输入设备或 WASAPI 系统回环端点采集多声道
   -FFmpegRoot C:/sdk/ffmpeg-lgpl-shared `
   -VcpkgRoot C:/src/vcpkg
 
-./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.7'
+./scripts/validate-windows.ps1
+./scripts/build-installer.ps1 -ISCC 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe'
 ```
+
+版本号与 `dist/windows/AC3-DTS Bridge <version>` 目录名由 `scripts/version.ps1` 从 [CMakeLists.txt](CMakeLists.txt) 的 `project(... VERSION ...)` 读取；请勿在构建、验证、安装包或 CI 命令中重复硬编码。CI 工作流通过 `build-windows.ps1` 的 GitHub Actions step output 获取实际构建目录。
 
 FFmpeg C2 补丁版共享 SDK 可使用 [scripts/build-windows-ffmpeg.sh](scripts/build-windows-ffmpeg.sh) 从 FFmpeg 7.1.2 源码包构建；构建时会校验补丁与系数指纹。
 

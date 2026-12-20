@@ -6,9 +6,12 @@ param(
  [string]$Configuration = 'Release'
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'version.ps1')
 $projectRoot = Split-Path $PSScriptRoot -Parent
+$version = Get-BridgeVersion -ProjectRoot $projectRoot
+$distRelative = Get-BridgeDistRelativePath -Version $version
 $buildDir = Join-Path $projectRoot 'build/windows-native'
-$destination = Join-Path $projectRoot 'dist/windows/AC3-DTS Bridge 0.2.7'
+$destination = Join-Path $projectRoot $distRelative
 function Invoke-Checked([string]$Program, [string[]]$Arguments) {
  & $Program @Arguments
  if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
@@ -96,6 +99,9 @@ try {
  }
  $versions | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $destination 'dependency-versions.json') -Encoding UTF8
  Get-ChildItem $destination -File -Recurse | Get-FileHash -Algorithm SHA256 | Select-Object Path,Hash | ConvertTo-Json | Set-Content (Join-Path $buildDir 'artifact-hashes.json') -Encoding UTF8
+ Write-GitHubOutput -Name 'version' -Value $version
+ Write-GitHubOutput -Name 'app_directory' -Value $distRelative
+ Write-Host "Version: $version"
  Write-Host "Native Win32 app: $destination"
- Write-Host 'Next: scripts/validate-windows.ps1 -AppDirectory <that directory>'
+ Write-Host 'Next: scripts/validate-windows.ps1 (defaults to the staged directory for this version)'
 } finally { Stop-Transcript }

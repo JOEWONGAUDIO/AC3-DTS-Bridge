@@ -39,8 +39,11 @@ Windows 11 x64；Visual Studio 2022 的 Desktop development with C++ / MSVC v143
  -QtRoot C:/Qt/6.10.3/msvc2022_64 `
  -FFmpegRoot C:/sdk/ffmpeg-lgpl-shared `
  -VcpkgRoot C:/src/vcpkg
-./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge'
+./scripts/validate-windows.ps1
+./scripts/build-installer.ps1 -ISCC 'C:/Program Files (x86)/Inno Setup 6/ISCC.exe'
 ```
+
+版本号唯一来源于 `CMakeLists.txt` 的 `project(AC3DTSBridge VERSION ...)`：`scripts/version.ps1` 负责解析，`build-windows.ps1` 据此生成 `dist/windows/AC3-DTS Bridge <version>` 并向 GitHub Actions 输出 `app_directory`，`validate-windows.ps1` 默认使用同一目录，`build-installer.ps1` 用 `/DAppVersion=<version>` 把版本传给 `installer/windows.iss`。不要在各脚本、安装包定义或工作流中硬编码版本或构建目录。
 
 构建脚本执行 CMake configure/build/CTest、原生前端构建与 `GuiContract` 模拟管道合同、Qt Core/Network 部署、FFmpeg/vcpkg DLL 部署、许可证复制；读取引擎实际 FFmpeg 版本/configuration/license 并拒绝非 LGPL；记录 Qt / MSVC / Windows SDK / vcpkg commit 和包版本、DLL hash 清单；另用 dumpbin 检查发布目录的 PE 导入依赖，避免漏带非系统 DLL。依赖库真正解析版本留在 `licenses/vcpkg-status.txt`。
 
@@ -67,8 +70,8 @@ Windows 11 x64；Visual Studio 2022 的 Desktop development with C++ / MSVC v143
 
 ## 无本地 Windows 电脑时的构建入口
 
-`.github/workflows/windows-native.yml` 提供 Windows runner 的原生 UI/SDK 编译与完整 development bundle job。完整 job 使用 Qt 6.10.3 qtbase、校验 SHA-256 的 FFmpeg 7.1.2 源码，经 MSVC 构建 LGPL shared SDK，再执行上述构建脚本、CTest、设置/pipe 合同、DLL 依赖检查及真实 Windows 引擎 IPC 检查，上传 App 目录与日志。它明确跳过 GUI（runner 不代表可交互 Windows 11 桌面）和真实音频测试。
+`.github/workflows/windows-native.yml` 提供 Windows runner 的原生 UI/SDK 编译与完整 development bundle job。完整 job 使用 Qt 6.10.3 qtbase、校验 SHA-256 的 FFmpeg 7.1.2 源码，经 MSVC 构建 LGPL shared SDK，再执行上述构建脚本、CTest、设置/pipe 合同、DLL 依赖检查及真实 Windows 引擎 IPC 检查，上传 App 目录与日志。IPC 验证与上传路径取自 `build-windows.ps1` 输出的 `app_directory`，不硬编码版本号。工作流明确跳过 GUI（runner 不代表可交互 Windows 11 桌面）和真实音频测试。
 
-本次只创建工作流文件，没有建立 GitHub 仓库、推送源码或运行 CI；不存在可下载的 CI 构建结果。若以后在自己的仓库执行该工作流，通过记录仍须区分编译/IPC、GUI 和硬件验收。
+工作流由 push 到 `main` 或手动 `workflow_dispatch` 触发；正式源码包和安装包只在完整 Windows CI 全部通过后交付。通过记录仍须区分编译/IPC、GUI 和硬件验收。
 
 手动准备 FFmpeg SDK 可在继承 VS x64 developer 环境的 MSYS2 中运行 `scripts/build-windows-ffmpeg.sh`；该脚本尚未在本次 macOS 环境执行。

@@ -88,6 +88,8 @@ foreach(dll IN LISTS FFMPEG_DLLS)
  add_custom_command(TARGET AC3DTSBridgeEngine POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${dll}" "$<TARGET_FILE_DIR:AC3DTSBridgeEngine>")
 endforeach()
 # Native Windows 11 frontend: C++ / Win32 / Direct2D / DirectWrite / DWM.
+# The manifest version follows the single project version in CMakeLists.txt.
+configure_file(app/windows/native/app.manifest.in "${CMAKE_CURRENT_BINARY_DIR}/generated/app.manifest" @ONLY)
 add_executable(AC3DTSBridge WIN32
   app/windows/native/main.cpp
   app/windows/native/app_window.cpp
@@ -100,7 +102,7 @@ add_executable(AC3DTSBridge WIN32
   app/windows/native/render_meter.cpp
   app/windows/native/platform.cpp
   app/windows/native/app.rc
-  app/windows/native/app.manifest
+  "${CMAKE_CURRENT_BINARY_DIR}/generated/app.manifest"
 )
 set_target_properties(AC3DTSBridge PROPERTIES AUTOMOC OFF)
 target_include_directories(AC3DTSBridge PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/app/windows/native)

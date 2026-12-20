@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity version="0.2.6.0" processorArchitecture="amd64" name="JoewongAudio.AC3DTSBridge" type="win32"/>
+  <assemblyIdentity version="@PROJECT_VERSION@.0" processorArchitecture="amd64" name="JoewongAudio.AC3DTSBridge" type="win32"/>
   <description>AC3-DTS Bridge</description>
   <dependency>
     <dependentAssembly>

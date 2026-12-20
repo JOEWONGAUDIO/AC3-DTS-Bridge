@@ -55,17 +55,18 @@ jobs:
           export FFMPEG_WINDOWS_WORK_ROOT="$(cygpath -u "$GITHUB_WORKSPACE")/build/windows-ffmpeg"
           bash scripts/build-windows-ffmpeg.sh
       - name: Build and stage native GUI, engine and tests
+        id: build
         shell: pwsh
         run: |
           $vcpkgRoot = if ($env:VCPKG_INSTALLATION_ROOT) { $env:VCPKG_INSTALLATION_ROOT } else { 'C:/vcpkg' }
           ./scripts/build-windows.ps1 -QtRoot C:/Qt/6.10.3/msvc2022_64 -FFmpegRoot "$env:GITHUB_WORKSPACE/build/windows-ffmpeg/sdk" -VcpkgRoot $vcpkgRoot
       - name: Validate actual engine IPC without audio or GUI
         shell: pwsh
-        run: ./scripts/validate-windows.ps1 -AppDirectory './dist/windows/AC3-DTS Bridge 0.2.6' -SkipGui
+        run: ./scripts/validate-windows.ps1 -AppDirectory '${{ steps.build.outputs.app_directory }}' -SkipGui
       - uses: actions/upload-artifact@v4
         with:
           name: AC3-DTS-Bridge-Windows-x64-development
-          path: dist/windows/AC3-DTS Bridge 0.2.6
+          path: ${{ steps.build.outputs.app_directory }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
